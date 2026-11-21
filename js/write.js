@@ -89,13 +89,20 @@
       } catch (e) { box.innerHTML = ""; }
     }
     if (!ok) { say("This text is too long for a QR code."); stage.classList.remove("show"); return; }
-    var img = box.querySelector("img"); if (img) img.remove();
-    var canvas = box.querySelector("canvas");
-    grid = canvas ? measure(canvas) : null;
-    if (canvas) pngUrl = canvas.toDataURL("image/png");
-    say("");
     stage.classList.add("show");
-    refreshLink();
+    setTimeout(function () {
+      var canvas = box.querySelector("canvas");
+      var img = box.querySelector("img");
+      if (canvas) {
+        try { pngUrl = canvas.toDataURL("image/png"); } catch (e) {}
+        grid = measure(canvas);
+      }
+      if ((!pngUrl || pngUrl.length < 32) && img) pngUrl = img.src;
+      if (img) img.style.cssText = "display:block;width:100%;height:auto;";
+      if (canvas) canvas.style.display = "none";
+      say("");
+      refreshLink();
+    }, 40);
   }
   function svg() {
     if (!grid) return "";
