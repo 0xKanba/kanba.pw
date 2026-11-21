@@ -91,25 +91,59 @@
     });
   }
 
-  function prepareUrl(file) {
-    if (!isSvg(file)) return Promise.resolve(URL.createObjectURL(file));
-    return file.text().then(function (text) {
-      if (!/\swidth=/.test(text)) text = text.replace(/<svg\b/i, '<svg width="1024" height="1024"');
-      return URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+  function normalizeSvg(text) {
+    text = String(text || "").replace(/^\uFEFF/, "").trim();
+    if (!/<svg[\s>]/i.test(text)) throw new Error("svg");
+    return text.replace(/<svg\b([^>]*)>/i, function (_, attrs) {
+      attrs = attrs.replace(/\swidth\s*=\s*("[^"]*"|'[^']*')/gi, "");
+      attrs = attrs.replace(/\sheight\s*=\s*("[^"]*"|'[^']*')/gi, "");
+      if (!/xmlns\s*=/.test(attrs)) attrs = ' xmlns="http://www.w3.org/2000/svg"' + attrs;
+      return '<svg width="1024" height="1024"' + attrs + ">";
     });
+  }
+
+  function paintSvg(text) {
+    var xml = normalizeSvg(text);
+    return loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml)).then(function (img) {
+      var c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 1024;
+      var ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 1024, 1024);
+      ctx.drawImage(img, 0, 0, 1024, 1024);
+      return c;
+    });
+  }
+
+  function showText(text) {
+    out.value = text;
+    localStorage.setItem(KEY, text);
+    var link = document.getElementById("s-save");
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    link.download = "qr.txt";
+    stage.classList.add("show");
+    fitOut();
+  }
+
+  function fitOut() {
+    if (!window.matchMedia("(min-width: 900px)").matches) {
+      out.style.height = "";
+      return;
+    }
+    out.style.height = "auto";
+    out.style.height = Math.max(out.scrollHeight, 240) + "px";
   }
 
   function decode(file) {
     say("");
-    prepareUrl(file).then(loadImage).then(function (img) {
-      var text = findIn(sheet(img));
+    var job = isSvg(file)
+      ? file.text().then(paintSvg)
+      : loadImage(URL.createObjectURL(file)).then(function (img) { return sheet(img); });
+    job.then(function (canvas) {
+      var text = findIn(canvas);
       if (!text) { say("No QR found in that image."); return; }
-      out.value = text;
-      localStorage.setItem(KEY, text);
-      var link = document.getElementById("s-save");
-      link.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-      link.download = "qr.txt";
-      stage.classList.add("show");
+      showText(text);
     }).catch(function () {
       say("Could not read that PNG or SVG.");
     });
@@ -122,6 +156,7 @@
     link.href = URL.createObjectURL(new Blob([kept], { type: "text/plain;charset=utf-8" }));
     link.download = "qr.txt";
     stage.classList.add("show");
+    fitOut();
   }
 
   file.onchange = function () {
@@ -151,6 +186,7 @@
       setTimeout(function () { btn.textContent = "Copy"; }, 900);
     });
   };
+  window.addEventListener("resize", fitOut);
   document.getElementById("s-save").onclick = function (e) {
     if (!this.getAttribute("href")) e.preventDefault();
   };

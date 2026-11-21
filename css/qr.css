@@ -150,18 +150,28 @@ textarea::placeholder { color: var(--dim); }
     width: min(1040px, calc(100% - 32px));
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(calc(100dvh - 54px), auto);
     border-inline: 1px solid var(--line);
     margin: 0 auto;
     min-height: 100dvh;
-    align-content: start;
-    overflow: hidden;
+    align-content: stretch;
+    overflow: visible;
   }
   .tabs { grid-column: 1 / -1; }
-  .composer { grid-column: 2; grid-row: 2; border-left: 1px solid var(--line); }
+  .composer { grid-column: 2; grid-row: 2; border-left: 1px solid var(--line); min-height: 0; }
   .stage { border-right: 0; }
   .stage.show {
     grid-column: 1; grid-row: 2;
     display: flex; flex-direction: column; justify-content: flex-start;
+    align-self: stretch;
+    min-height: calc(100dvh - 54px);
+  }
+  .out-text {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: calc(100dvh - 150px);
+    overflow: hidden;
+    resize: none;
   }
 }
 @media (max-width: 899px) {
