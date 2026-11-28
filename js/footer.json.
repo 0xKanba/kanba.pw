@@ -1,0 +1,58 @@
+{
+  "tabs": [
+    {
+      "label": "Kanba",
+      "url": "/index.html",
+      "page": "index"
+    },
+    {
+      "label": "Younis",
+      "url": "https://younis.pw",
+      "page": "younis",
+      "external": true
+    },
+    {
+      "label": "Compounding Calc.",
+      "url": "/ccr.html",
+      "page": "ccr"
+    },
+    {
+      "label": "All funded rules",
+      "url": "/funded/index.html",
+      "page": "funded"
+    },
+    {
+      "label": "my videos",
+      "url": "/videos.html",
+      "page": "videos",
+      "external": true
+    },
+    {
+      "label": "news trade video",
+      "url": "/v.html",
+      "page": "v",
+      "external": true
+    },
+    {
+      "label": "QR generate free",
+      "url": "qr.html",
+      "page": "qr"
+    },
+    {
+      "label": "Finotive Funding 100$",
+      "url": "/ff.html",
+      "page": "FF"
+    },
+   {
+      "label":"ForAxis Funded", 
+      "url": "https://dashboard.foraxis.com/?ref=SIYULATI",
+      "page": "ForAxis"
+    {
+      "label": "JustMarkets broker",
+      "url": "/jm.html",
+      "page": "jm"
+    }
+  ],
+  "copyright": "© 2025-2026 Kanba_trader | All Rights Reserved",
+  "welcome": "✨ WELCOME ✨"
+}
