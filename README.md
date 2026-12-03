@@ -113,6 +113,7 @@
 
 
 
+
 <!-- TREE START -->
 
 # 📂 repo tree
@@ -166,7 +167,6 @@
 │   ├── ccr.js
 │   ├── common.js
 │   ├── footer.json
-│   ├── footer.json.
 │   ├── kanba.js
 │   ├── nav.js
 │   ├── scan.js
@@ -193,6 +193,6 @@
 ├── v.html
 └── videos.html
 
-14 directories, 60 files
+14 directories, 59 files
 ```
 <!-- TREE END -->
