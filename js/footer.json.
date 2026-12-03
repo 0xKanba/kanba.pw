@@ -47,6 +47,7 @@
       "label":"ForAxis Funded", 
       "url": "https://dashboard.foraxis.com/?ref=SIYULATI",
       "page": "ForAxis"
+    },
     {
       "label": "JustMarkets broker",
       "url": "/jm.html",
