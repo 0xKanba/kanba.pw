@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var p=localStorage.getItem("kanba-theme");if(!["auto","dark","light"].includes(p)){var old=localStorage.getItem("theme"),ff=localStorage.getItem("ffmt5-theme");p=["dark","light"].includes(old)?old:(["dark","light","auto"].includes(ff)?ff:"auto")}var d=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.theme=d;document.documentElement.style.colorScheme=d;localStorage.setItem("kanba-theme",p);localStorage.setItem("theme",d);localStorage.setItem("ffmt5-theme",p)}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var r=document.documentElement;try{var p=localStorage.getItem("kanba-theme");if(p!=="dark"&&p!=="light"){var f=localStorage.getItem("ffmt5-theme");p=(f==="dark"||f==="light")?f:"auto"}var d=p==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;r.dataset.theme=d;r.style.colorScheme=d}catch(e){var d=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";r.dataset.theme=d;r.style.colorScheme=d}})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="دليل تفاعلي لقواعد Finotive Futures Flex Challenge">
 <title>Finotive Flex Challenge | الدليل التفاعلي</title>
 <style>
@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
-<link rel="stylesheet" href="/css/site-ui.css?v=1">
+<link rel="stylesheet" href="/css/site-ui.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -111,5 +111,5 @@ function calcCycle(){const a=accounts[+document.getElementById('cycleSize').valu
 const checks=[...document.querySelectorAll('#payoutChecklist input')];function updateChecks(){const n=checks.filter(c=>c.checked).length;document.getElementById('checkProgress').style.width=(n/checks.length*100)+'%';document.getElementById('checkCount').textContent=`${n} من ${checks.length} مكتملة`};checks.forEach(c=>c.addEventListener('change',updateChecks));updateChecks();
 document.getElementById('topTheme').addEventListener('click',()=>{const root=document.documentElement;const current=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');root.dataset.theme=current==='dark'?'light':'dark';});
 </script>
-<script src="/js/common.js?v=39" defer></script>
+<script src="/js/common.js?v=40" defer></script>
 </body></html>
