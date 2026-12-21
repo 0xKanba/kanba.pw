@@ -1,6 +1,6 @@
-const CACHE_VERSION = "kanba-v28";
-const IMAGE_CACHE = "kanba-images-v28";
-const STATIC_CACHE = "kanba-static-v28";
+const CACHE_VERSION = "kanba-v29";
+const IMAGE_CACHE = "kanba-images-v29";
+const STATIC_CACHE = "kanba-static-v29";
 
 // صفحات الموقع الأساسية وملفات التطبيقات المشتركة.
 const STATIC_ASSETS = [
@@ -78,7 +78,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE).then(async (cache) => {
       await Promise.allSettled(
-        STATIC_ASSETS.map((url) => cache.add(url))
+        STATIC_ASSETS.map((url) => cache.add(new Request(url, { cache: "reload" })))
       );
     })
   );
