@@ -133,7 +133,7 @@
         link.href = safeHref(item.url);
         link.textContent = String(item.label || "");
         link.dataset.page = String(item.page || "").toLowerCase();
-        if (item.external || /^https?:\/\//i.test(link.href)) {
+        if (external) {
           link.target = "_blank";
           link.rel = "noopener noreferrer";
         }
