@@ -1,30 +1,30 @@
 :root{
  color-scheme:dark;
- --ff-bg:#090c0b;--ff-fg:#f1f5f3;--ff-border:#ffffff20;
- --ff-accent:#35d7a0;--ff-accent-hover:#5be5b5;--ff-accent-soft:#35d7a022;--ff-accent-contrast:#062018;
+ --ff-bg:#1B2936;--ff-fg:#fff;--ff-border:#ffffff24;
+ --ff-accent:#55D6BE;--ff-accent-hover:#7CE6D1;--ff-accent-soft:#55D6BE24;--ff-accent-contrast:#000;
  --color-white:#fff;--color-black:#000;
- --color-v4-card-top:#252a28;--color-v4-card-mid:#1e2421;--color-v4-card-bottom:#171d1a;
- --color-v4-inset-top:#303733;--color-v4-inset-bottom:#252c28;--color-v4-input:#343c37;--color-v4-tip:#252d29;
- --color-v4-focus:#ffffff73;--color-v4-fg:#f1f5f3;--color-v4-fg-2:#d6dfda;--color-v4-muted-2:#aebbb3;
- --color-v4-muted:#89968e;--color-v4-faint:#6c7971;--color-v4-menu:#1c231f;
- --color-v4-brand:#35d7a0;--color-v4-on-green:#062018;--color-v4-green:#20c997;--color-v4-green-muted:#186449;
- --color-v4-amber:#f5ad35;--color-v4-red:#f05b68;--color-v4-info:#38bdf8;--color-v4-blue:#7cb6fb;
- --color-v4-violet:#a78bfa;--color-v4-mint:#9de9cf;
- --color-gray-200:#33413a;--color-gray-300:#47564e;--color-gray-400:#64736a;--color-gray-500:#89968e;--color-gray-600:#aebbb3;--color-gray-700:#d6dfda;--color-gray-800:#e6eee9;--color-gray-900:#f1f5f3
+ --color-v4-card-top:#283848;--color-v4-card-mid:#223342;--color-v4-card-bottom:#1D2D3B;
+ --color-v4-inset-top:#314657;--color-v4-inset-bottom:#283B4B;--color-v4-input:#354B5D;--color-v4-tip:#2B4051;
+ --color-v4-focus:#ffffff80;--color-v4-fg:#fff;--color-v4-fg-2:#fff;--color-v4-muted-2:#D5E0E8;
+ --color-v4-muted:#B7C6D1;--color-v4-faint:#91A4B3;--color-v4-menu:#223342;
+ --color-v4-brand:#55D6BE;--color-v4-on-green:#000;--color-v4-green:#55D6A5;--color-v4-green-muted:#245B50;
+ --color-v4-amber:#FFC56B;--color-v4-red:#FF7D86;--color-v4-info:#76D5F5;--color-v4-blue:#91C8FF;
+ --color-v4-violet:#C0AEFF;--color-v4-mint:#A7F0D8;
+ --color-gray-200:#344A5A;--color-gray-300:#496174;--color-gray-400:#668095;--color-gray-500:#91A4B3;--color-gray-600:#B7C6D1;--color-gray-700:#D5E0E8;--color-gray-800:#EAF0F4;--color-gray-900:#fff
 }
 :root[data-theme="light"]{
  color-scheme:light;
- --ff-bg:#f5f7f6;--ff-fg:#17231c;--ff-border:#17231c24;
- --ff-accent:#168653;--ff-accent-hover:#0e7044;--ff-accent-soft:#16865318;--ff-accent-contrast:#fff;
- --color-white:#17231c;--color-black:#fff;
- --color-v4-card-top:#fff;--color-v4-card-mid:#fbfdfb;--color-v4-card-bottom:#f1f5f2;
- --color-v4-inset-top:#fff;--color-v4-inset-bottom:#f7faf8;--color-v4-input:#edf2ee;--color-v4-tip:#edf5ef;
- --color-v4-focus:#33415580;--color-v4-fg:#17231c;--color-v4-fg-2:#33463a;--color-v4-muted-2:#52665a;
- --color-v4-muted:#64776b;--color-v4-faint:#829087;--color-v4-menu:#fff;
- --color-v4-brand:#168653;--color-v4-on-green:#fff;--color-v4-green:#168653;--color-v4-green-muted:#d8f0e2;
- --color-v4-amber:#a96308;--color-v4-red:#c6283d;--color-v4-info:#0879b5;--color-v4-blue:#2563b8;
- --color-v4-violet:#7046bd;--color-v4-mint:#d9f5e8;
- --color-gray-200:#e2e8e4;--color-gray-300:#cbd5ce;--color-gray-400:#aab8af;--color-gray-500:#829087;--color-gray-600:#64776b;--color-gray-700:#52665a;--color-gray-800:#33463a;--color-gray-900:#17231c
+ --ff-bg:#E8E1D5;--ff-fg:#000;--ff-border:#00000024;
+ --ff-accent:#176B63;--ff-accent-hover:#10574F;--ff-accent-soft:#176B631A;--ff-accent-contrast:#fff;
+ --color-white:#000;--color-black:#fff;
+ --color-v4-card-top:#F3EDE2;--color-v4-card-mid:#EEE7DB;--color-v4-card-bottom:#E4DCCF;
+ --color-v4-inset-top:#FAF6EE;--color-v4-inset-bottom:#F0E9DD;--color-v4-input:#E4DCCF;--color-v4-tip:#E9E1D4;
+ --color-v4-focus:#00000080;--color-v4-fg:#000;--color-v4-fg-2:#000;--color-v4-muted-2:#252525;
+ --color-v4-muted:#414141;--color-v4-faint:#666;--color-v4-menu:#F3EDE2;
+ --color-v4-brand:#176B63;--color-v4-on-green:#fff;--color-v4-green:#176B63;--color-v4-green-muted:#D4E9DF;
+ --color-v4-amber:#8A4D00;--color-v4-red:#B42335;--color-v4-info:#075E83;--color-v4-blue:#174F91;
+ --color-v4-violet:#6343A5;--color-v4-mint:#D2EDE2;
+ --color-gray-200:#E4DCCF;--color-gray-300:#D4CABC;--color-gray-400:#B8AD9E;--color-gray-500:#81796F;--color-gray-600:#666057;--color-gray-700:#414141;--color-gray-800:#252525;--color-gray-900:#000
 }
 :root[data-theme="dark"]{color-scheme:dark}
 html,body{margin:0!important;min-height:100%;background:var(--ff-bg)!important;color:var(--ff-fg)!important}
