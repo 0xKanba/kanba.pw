@@ -384,3 +384,49 @@ body:not(.light-theme) .theme-toggle-btn .moon-icon {
 }
 
 
+
+/* NOWPayments responsive embed: fixed widget proportions, fluid viewport width. */
+.payment-section {
+  width: 100%;
+  min-width: 0;
+  max-width: 346px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.payment-frame {
+  width: min(346px, calc(100vw - 32px));
+  max-width: 100%;
+  height: 623px;
+  min-height: 623px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 16px;
+  position: relative;
+}
+.payment-frame iframe {
+  display: block;
+  width: 100%;
+  max-width: 346px;
+  height: 623px;
+  min-height: 623px;
+  border: 0;
+  margin: 0 auto;
+  padding: 0;
+}
+@media (max-width: 889px) {
+  .container { width: 100%; padding: 28px 16px 36px; }
+  .main-centered { width: 100%; gap: 48px; }
+  .payment-section, .payment-frame { margin-inline: auto; }
+}
+@media (max-width: 360px) {
+  .payment-frame { width: calc(100vw - 24px); }
+}
+@media (orientation: landscape) and (max-height: 700px) {
+  .container { justify-content: flex-start; }
+  .main-centered { padding-block: 16px 24px; }
+  .payment-section { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .payment-section[data-entrance="bottom"] { animation: none; opacity: 1; }
+}
