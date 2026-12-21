@@ -2,7 +2,7 @@
   "tabs": [
     {
       "label": "Kanba",
-      "url": "/index.html",
+      "url": "/index",
       "page": "index"
     },
     {
@@ -13,17 +13,17 @@
     },
     {
       "label": "Compounding Calc.",
-      "url": "/ccr.html",
+      "url": "/ccr",
       "page": "ccr"
     },
     {
-      "label": "All funded rules",
-      "url": "/funded/index.html",
+      "label": "FF Rules",
+      "url": "/ffmt5/index",
       "page": "funded"
     },
     {
       "label": "my videos",
-      "url": "/videos.html",
+      "url": "/videos",
       "page": "videos",
       "external": true
     },
@@ -35,12 +35,12 @@
     },
     {
       "label": "QR generate free",
-      "url": "qr.html",
+      "url": "qr",
       "page": "qr"
     },
     {
       "label": "Finotive Funding 100$",
-      "url": "/ff.html",
+      "url": "/ff",
       "page": "FF"
     },
    {
