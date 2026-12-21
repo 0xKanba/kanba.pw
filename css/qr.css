@@ -33,6 +33,11 @@ button:disabled{opacity:.4;cursor:not-allowed}.full-button{width:100%}
 .inline-message{min-height:14px;margin:7px 0 0;color:#d65b52;font-size:10px}
 .output-panel{scroll-margin-top:16px}.preview-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 12px;border:1px dashed var(--site-border);border-radius:13px;background:var(--site-bg)}
 .qr-output{display:grid;place-items:center;width:min(100%,270px);padding:10px;background:#fff;border-radius:10px}
+.qr-output canvas.qr-render{display:block;width:100%!important;height:auto!important;image-rendering:pixelated;background:#fff}
+.output-panel.inverted .preview-wrap{background:#000;border-color:#000}
+.output-panel.inverted .qr-output{background:#000}
+.output-panel.inverted .qr-output canvas.qr-render{background:#000}
+.output-panel.inverted .preview-caption{color:#fff}
 .qr-output canvas,.qr-output img{display:block;width:100%!important;height:auto!important;image-rendering:pixelated}
 .preview-caption{width:min(100%,290px);margin-top:10px;text-align:center;overflow-wrap:anywhere;font-size:13px;font-weight:800;color:var(--site-fg)}
 .output-fields{margin-top:14px}.output-fields input{height:40px;margin-bottom:12px;padding:0 11px}
