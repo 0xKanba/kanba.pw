@@ -85,3 +85,62 @@ html, body {
 a { color: var(--site-accent); }
 :focus-visible { outline-color: var(--site-accent); }
 ::selection { background: var(--site-accent); color: #000; }
+
+/* Explicit dark-mode classes used by older page-specific theme toggles. */
+:root[data-theme="dark"],
+body.dark-theme,
+body.theme-dark,
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --site-bg: #1B2936;
+  --site-surface: #223342;
+  --site-card: #283848;
+  --site-inset: #314657;
+  --site-input: #354B5D;
+  --site-text: #ffffff;
+  --site-muted: #B7C6D1;
+  --site-line: #ffffff24;
+  --site-accent: #55D6BE;
+  --site-accent-hover: #7CE6D1;
+  --site-accent-soft: #55D6BE24;
+  --site-positive: #55D6A5;
+  --site-warning: #FFC56B;
+  --site-danger: #FF7D86;
+  --site-info: #76D5F5;
+  --primary: var(--site-accent);
+  --secondary: var(--site-surface);
+  --bg-dark: var(--site-bg);
+  --bg-panel: var(--site-surface);
+  --bg-input: var(--site-input);
+  --text: var(--site-text);
+  --text-dim: var(--site-muted);
+  --border-light: var(--site-line);
+  --glow: #55D6BE30;
+  --bg: var(--site-bg);
+  --fg: var(--site-text);
+  --dim: var(--site-muted);
+  --line: var(--site-line);
+  --blue: var(--site-accent);
+  --glass: #223342d9;
+  --bg-primary: var(--site-bg);
+  --bg-secondary: var(--site-surface);
+  --bg-card: var(--site-card);
+  --bg-hover: var(--site-inset);
+  --text-primary: var(--site-text);
+  --text-secondary: var(--site-muted);
+  --accent: var(--site-accent);
+  --accent-hover: var(--site-accent-hover);
+  --surface: var(--site-card);
+  --surf2: var(--site-inset);
+  --pos: var(--site-positive);
+  --c-bg: var(--site-bg);
+  --c-surface: var(--site-surface);
+  --c-card: var(--site-card);
+  --c-panel: var(--site-inset);
+  --c-hover: var(--site-input);
+  --c-text: var(--site-text);
+  --c-text-2: var(--site-muted);
+  --c-text-3: #91A4B3;
+  --c-accent: var(--site-accent);
+  --c-accent-fg: #000;
+}
