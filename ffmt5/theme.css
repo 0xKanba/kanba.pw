@@ -8,7 +8,7 @@ body{min-height:100vh}
 .tool-button:hover{background:var(--ff-accent)!important;color:var(--ff-accent-contrast)!important;border-color:var(--ff-accent)!important}
 .tool-button:active{transform:translate3d(0,0,0) scale(.96)}
 #rules{width:min(1200px,calc(100% - 32px));margin:0 auto;padding:76px 0 40px;min-height:60vh;background:var(--ff-bg)!important;color:var(--ff-fg)!important;transition:none!important}
-#rules *::before,#rules *::after{background-image:none!important;box-shadow:none!important}
+#rules *::before,#rules *::after{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
 #rules *{background-color:transparent!important;background-image:none!important;color:var(--ff-fg)!important;box-shadow:none!important;text-shadow:none!important;border-color:var(--ff-border)!important;transition:none!important;animation:none!important}
 #rules svg{color:var(--ff-fg)!important}
 #rules svg [fill]:not([fill="none"]){fill:currentColor!important}
