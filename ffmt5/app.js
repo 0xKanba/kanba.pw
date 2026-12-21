@@ -221,27 +221,17 @@ const dictionary={
 "of profit, under 2 minutes":"من الأرباح من صفقات أقل من دقيقتين",
 "of profit, 21:00 to 22:59 UTC":"من الأرباح بين 21:00 و22:59 UTC",
 };
-const rules=document.getElementById("rules"),langBtn=document.getElementById("language-toggle"),themeBtn=document.getElementById("theme-toggle");
-const media=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):{matches:false};
+const rules=document.getElementById("rules"),langBtn=document.getElementById("language-toggle");
+
 const cache=new Map(),pageTextCache=new Map(),inflightReads=new Map();
 const MAX_FRAGMENT_CACHE=4,MAX_TEXT_CACHE=8,persistentCacheName="ffmt5-rules-v4";
 const safeStorage={get(key,fallback){try{return localStorage.getItem(key)||fallback;}catch{return fallback;}},set(key,value){try{localStorage.setItem(key,value);}catch{}}};
-let language=safeStorage.get("ffmt5-language","en"),theme=safeStorage.get("ffmt5-theme","auto");
+let language=safeStorage.get("ffmt5-language","en");
 if(!["en","ar"].includes(language))language="en";
-if(!["auto","light","dark"].includes(theme))theme="auto";
+
 let current={plan:"two-step-solo-fx",size:5000},requestId=0;
 function remember(map,key,value,max){map.delete(key);map.set(key,value);while(map.size>max)map.delete(map.keys().next().value);return value;}
 function hashId(){if(!location.hash)return "";try{return decodeURIComponent(location.hash.slice(1));}catch{return location.hash.slice(1);}}
-function resolvedTheme(){return theme==="auto"?(media.matches?"dark":"light"):theme;}
-function applyTheme(){
- theme=safeStorage.get("kanba-theme",safeStorage.get("ffmt5-theme","auto"));if(!["auto","light","dark"].includes(theme))theme="auto";
- const resolved=resolvedTheme(),root=document.documentElement;root.dataset.theme=resolved;root.style.colorScheme=resolved;
- const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=resolved==="light"?"#E8E1D5":"#283848";
- const next=resolved==="dark"?"light":"dark",ar=language==="ar";
- themeBtn.textContent=resolved==="dark"?"☾":"☀";
- themeBtn.title=ar?(next==="dark"?"التبديل إلى المظهر الداكن":"التبديل إلى المظهر الفاتح"):(next==="dark"?"Switch to dark appearance":"Switch to light appearance");
- themeBtn.setAttribute("aria-label",themeBtn.title);themeBtn.setAttribute("aria-pressed",String(theme!=="auto"));
-}
 const escapeRegExp=value=>value.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
 const translationPattern=new RegExp("(?<![A-Za-z0-9])(?:"+Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(escapeRegExp).join("|")+")(?![A-Za-z0-9])","g");
 const translateText=value=>String(value).replace(translationPattern,match=>dictionary[match]);
@@ -257,7 +247,7 @@ function applyLanguage(){
  const description=document.querySelector('meta[name="description"]');if(description)description.content=ar?"دليل تفاعلي لقواعد التداول وأهداف الحسابات وحدود التراجع في Finotive Funding.":"Explore Finotive Funding trading rules, challenge objectives, drawdown limits and funded account conditions.";
  languageNodes.forEach(item=>{if(item.node.isConnected)item.node.nodeValue=ar?item.arabic:item.english;});
  languageAttributes.forEach(item=>{if(item.el.isConnected)item.el.setAttribute(item.name,ar?item.arabic:item.english);});
- langBtn.textContent=ar?"EN":"عربي";langBtn.title=ar?"التبديل إلى الإنجليزية":"Switch to Arabic";langBtn.setAttribute("aria-label",langBtn.title);applyTheme();
+ langBtn.textContent=ar?"EN":"عربي";langBtn.title=ar?"التبديل إلى الإنجليزية":"Switch to Arabic";langBtn.setAttribute("aria-label",langBtn.title);
 }
 function localizeFragment(root){
  root.querySelectorAll("svg use[href]").forEach(el=>{const href=el.getAttribute("href");if(href&&href.includes("icons.svg"))el.setAttribute("href","./assets/icons.svg"+href.slice(href.indexOf("#")));});
@@ -404,10 +394,8 @@ rules.addEventListener("click",event=>{
  if(href.startsWith("#")&&href.length>1){const id=(()=>{try{return decodeURIComponent(href.slice(1));}catch{return href.slice(1);}})(),target=document.getElementById(id);if(target&&rules.contains(target)){event.preventDefault();history.replaceState({...current},"",location.pathname+location.search+"#"+encodeURIComponent(id));revealTarget(target);}}
 });
 langBtn.addEventListener("click",()=>{language=language==="en"?"ar":"en";safeStorage.set("ffmt5-language",language);applyLanguage();});
-themeBtn.addEventListener("click",()=>{theme=resolvedTheme()==="dark"?"light":"dark";safeStorage.set("ffmt5-theme",theme);applyTheme();});
-if(media.addEventListener)media.addEventListener("change",()=>{if(theme==="auto")applyTheme();});else if(media.addListener)media.addListener(()=>{if(theme==="auto")applyTheme();});
 window.addEventListener("popstate",()=>{const url=new URL(location.href);load(url.searchParams.get("plan")||"two-step-solo-fx",Number(url.searchParams.get("size"))||5000,{push:false,hash:url.hash});});
-applyTheme();applyLanguage();const initial=new URL(location.href);
+applyLanguage();const initial=new URL(location.href);
 load(initial.searchParams.get("plan")||"two-step-solo-fx",Number(initial.searchParams.get("size"))||5000,{push:false,hash:initial.hash});
 if("caches" in window)caches.delete("ffmt5-rules-v3").catch(()=>{});
 const scheduleWarm=()=>warmLocalRules(current.plan);
