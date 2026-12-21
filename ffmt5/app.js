@@ -241,7 +241,8 @@ function applyTheme(){
  const labels=ar?{auto:"تلقائي",light:"فاتح",dark:"داكن"}:{auto:"Auto",light:"Light",dark:"Dark"};
  themeBtn.title=(ar?"المظهر: ":"Appearance: ")+labels[theme];themeBtn.setAttribute("aria-label",themeBtn.title);themeBtn.setAttribute("aria-pressed",String(theme!=="auto"));
 }
-const translationPattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&")).join("|"),"g");
+const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\const translationPattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&")).join("|"),"g");");
+const translationPattern=new RegExp("(?<![A-Za-z0-9])(?:"+Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(escapeRegExp).join("|")+")(?![A-Za-z0-9])","g");
 const translateText=value=>String(value).replace(translationPattern,match=>dictionary[match]);
 let languageNodes=[],languageAttributes=[];
 function registerLanguageNodes(root){
@@ -269,7 +270,7 @@ function extractBindings(root){
 function wireAccordions(root){
  root.querySelectorAll(".group\\/row").forEach(row=>{
   const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(!button||!panel||button.dataset.ffBound)return;
-  button.dataset.ffBound="1";button.setAttribute("type","button");const open=row.id===hashId();row.dataset.open=String(open);panel.hidden=!open;button.setAttribute("aria-expanded",String(open));
+  button.dataset.ffBound="1";button.setAttribute("type","button");const target=hashId()?document.getElementById(hashId()):null,open=row.id===hashId()||!!(target&&row.contains(target));row.dataset.open=String(open);panel.hidden=!open;button.setAttribute("aria-expanded",String(open));
   button.addEventListener("click",()=>{const next=row.dataset.open!=="true";row.dataset.open=String(next);panel.hidden=!next;button.setAttribute("aria-expanded",String(next));});
  });
 }
@@ -282,7 +283,7 @@ function wireTabs(root){
    panels.forEach(panel=>{const visible=panel.dataset.ffShow===value;panel.hidden=!visible;panel.setAttribute("aria-hidden",String(!visible));if(panel===panelFor(value)){panel.setAttribute("role","tabpanel");const button=buttons.find(item=>item.dataset.ffTab===value);if(button){if(!button.id)button.id="ff-tab-"+value;panel.setAttribute("aria-labelledby",button.id);}}});
    root._ffActivateTab=activate;
   };
-  const target=hashId()?document.getElementById(hashId()):null,requested=target&&root.contains(target)?target.dataset.tab||"":"",selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
+  const target=hashId()?document.getElementById(hashId()):null,requested=target&&root.contains(target)?(target.dataset.tab||target.closest(".group\\/row")?.dataset.tab||""):"",selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
   activate(buttons.some(button=>button.dataset.ffTab===requested)?requested:(selected?.dataset.ffTab||buttons[0].dataset.ffTab));
   buttons.forEach((button,index)=>{
    button.addEventListener("click",()=>activate(button.dataset.ffTab));
@@ -291,8 +292,7 @@ function wireTabs(root){
  });
 }
 function revealTarget(target){
- if(!target)return;if(target.dataset.tab&&typeof rules._ffActivateTab==="function")rules._ffActivateTab(target.dataset.tab);
- const row=target.closest(".group\\/row");if(row){const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(panel){row.dataset.open="true";panel.hidden=false;button?.setAttribute("aria-expanded","true");}}
+ if(!target)return;const row=target.closest(".group\\/row"),tab=target.dataset.tab||row?.dataset.tab;if(tab&&typeof rules._ffActivateTab==="function")rules._ffActivateTab(tab);if(row){const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(panel){row.dataset.open="true";panel.hidden=false;button?.setAttribute("aria-expanded","true");}}
  requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
 }
 function enhanceRuleVisuals(root){
