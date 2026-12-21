@@ -274,37 +274,57 @@ function extractBindings(root){
  root.querySelectorAll("*").forEach(el=>Array.from(el.attributes).forEach(attribute=>{if(attribute.name.startsWith("x-")||attribute.name.startsWith("wire:"))el.removeAttribute(attribute.name);}));
 }
 function wireRuleTooltips(root){
+ const close=tooltip=>{
+  const panel=tooltip.querySelector("[data-flux-tooltip-content]"),button=tooltip.querySelector("button[data-ff-rule-tooltip-trigger]");
+  if(panel){panel.hidden=true;panel.style.display="none";}
+  if(button)button.setAttribute("aria-expanded","false");
+  tooltip.removeAttribute("data-ff-tooltip-open");
+ };
+ const place=tooltip=>{
+  const button=tooltip.querySelector("button[data-ff-rule-tooltip-trigger]"),panel=tooltip.querySelector("[data-flux-tooltip-content]");
+  if(!button||!panel)return;
+  const rect=button.getBoundingClientRect(),gap=8,edge=16,width=document.documentElement.clientWidth,height=document.documentElement.clientHeight,rtl=(document.documentElement.dir||root.dir)==="rtl";
+  panel.dir=rtl?"rtl":"ltr";panel.style.direction=rtl?"rtl":"ltr";
+  panel.hidden=false;panel.style.display="block";panel.style.left="0px";panel.style.top="0px";
+  const box=panel.getBoundingClientRect(),anchorLeft=rtl?rect.right-box.width:rect.left;
+  let left=Math.max(edge,Math.min(anchorLeft,width-box.width-edge)),top=rect.bottom+gap;
+  if(top+box.height>height-edge)top=rect.top-box.height-gap;
+  top=Math.max(edge,Math.min(top,height-box.height-edge));
+  panel.style.left=left+"px";panel.style.top=top+"px";
+ };
  root.querySelectorAll('ui-tooltip[data-flux-tooltip]').forEach(tooltip=>{
   const button=tooltip.querySelector("button"),panel=tooltip.querySelector("[data-flux-tooltip-content]");
   if(!button||!panel)return;
   button.dataset.ffRuleTooltipTrigger="1";
   tooltip.classList.remove("pointer-coarse:hidden");
   tooltip.parentElement?.querySelectorAll("span[aria-label]").forEach(el=>{if(!tooltip.contains(el))el.hidden=true;});
-  panel.removeAttribute("popover");panel.hidden=true;panel.setAttribute("role","tooltip");
+  panel.removeAttribute("popover");panel.hidden=true;panel.style.display="none";panel.setAttribute("role","tooltip");
   panel.style.position="fixed";panel.style.zIndex="1000";panel.style.width="min(280px, calc(100vw - 32px))";panel.style.maxHeight="min(70vh, 420px)";panel.style.overflowY="auto";panel.style.pointerEvents="auto";
-  if(!panel.id)panel.id="ff-solo-rules-note";button.setAttribute("aria-controls",panel.id);button.setAttribute("aria-expanded","false");
+  if(!panel.id)panel.id="ff-solo-rules-note";
+  button.type="button";button.style.touchAction="manipulation";
+  button.setAttribute("aria-controls",panel.id);button.setAttribute("aria-expanded","false");
+  if(button.dataset.ffRuleTooltipBound)return;
+  button.dataset.ffRuleTooltipBound="1";
+  button.addEventListener("click",event=>{
+   event.preventDefault();
+   const wasOpen=!panel.hidden;
+   root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(item=>{if(item!==tooltip)close(item);});
+   if(wasOpen){close(tooltip);return;}
+   place(tooltip);tooltip.setAttribute("data-ff-tooltip-open","");button.setAttribute("aria-expanded","true");
+  });
  });
- if(root.dataset.ffRuleTooltipBound)return;root.dataset.ffRuleTooltipBound="1";
- const close=tooltip=>{const panel=tooltip.querySelector("[data-flux-tooltip-content]"),button=tooltip.querySelector('button[data-ff-rule-tooltip-trigger]');if(panel)panel.hidden=true;if(button)button.setAttribute("aria-expanded","false");tooltip.removeAttribute("data-ff-tooltip-open");};
- const place=tooltip=>{
-  const button=tooltip.querySelector('button[data-ff-rule-tooltip-trigger]'),panel=tooltip.querySelector("[data-flux-tooltip-content]");if(!button||!panel)return;
-  const rect=button.getBoundingClientRect(),gap=8,edge=16,width=document.documentElement.clientWidth,height=document.documentElement.clientHeight,rtl=(document.documentElement.dir||root.dir)==="rtl";
-  panel.dir=rtl?"rtl":"ltr";panel.style.direction=rtl?"rtl":"ltr";
-  panel.hidden=false;panel.style.left="0px";panel.style.top="0px";
-  const box=panel.getBoundingClientRect(),anchorLeft=rtl?rect.right-box.width:rect.left;let left=Math.max(edge,Math.min(anchorLeft,width-box.width-edge)),top=rect.bottom+gap;
-  if(top+box.height>height-edge)top=rect.top-box.height-gap;
-  top=Math.max(edge,Math.min(top,height-box.height-edge));panel.style.left=left+"px";panel.style.top=top+"px";
- };
- root.addEventListener("click",event=>{
-  const button=event.target.closest?.('ui-tooltip[data-flux-tooltip] button[data-ff-rule-tooltip-trigger]');if(!button||!root.contains(button))return;
-  event.preventDefault();event.stopPropagation();const tooltip=button.closest("ui-tooltip"),panel=tooltip.querySelector("[data-flux-tooltip-content]");
-  if(!panel.hidden){close(tooltip);return;}
-  root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(close);place(tooltip);tooltip.setAttribute("data-ff-tooltip-open","");button.setAttribute("aria-expanded","true");
+ if(root.dataset.ffRuleTooltipBound)return;
+ root.dataset.ffRuleTooltipBound="1";
+ document.addEventListener("click",event=>{
+  root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(tooltip=>{if(!tooltip.contains(event.target))close(tooltip);});
  });
- document.addEventListener("click",event=>{root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(tooltip=>{if(!tooltip.contains(event.target))close(tooltip);});});
- document.addEventListener("keydown",event=>{if(event.key!=="Escape")return;root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(tooltip=>{close(tooltip);tooltip.querySelector('button[data-ff-rule-tooltip-trigger]')?.focus();});});
+ document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(tooltip=>{close(tooltip);tooltip.querySelector("button[data-ff-rule-tooltip-trigger]")?.focus();});
+ });
  const reposition=()=>root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(place);
- window.addEventListener("resize",reposition,{passive:true});window.addEventListener("scroll",reposition,{capture:true,passive:true});
+ window.addEventListener("resize",reposition,{passive:true});
+ window.addEventListener("scroll",reposition,{capture:true,passive:true});
 }
 function wireAccordions(root){
  root.querySelectorAll(".group\\/row").forEach(row=>{
