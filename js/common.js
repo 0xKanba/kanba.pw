@@ -1,119 +1,18 @@
-document.addEventListener("DOMContentLoaded", function () {
-  // === CSS ===
-  const style = document.createElement("style");
-  style.textContent = `
-    .footer {
-      background: var(--bg-panel, rgba(255, 255, 255, 0.02));
-      border-top: 1px solid var(--border-light, rgba(255, 255, 255, 0.05));
-      padding: 16px 0 20px 0;
-      margin-top: auto;
-      direction: ltr;
-      width: 100%;
-      color: var(--text-dim, #9ca3af);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      transition: background-color 0.4s, color 0.4s, border-color 0.4s;
-    }
-    body.light-theme .footer {
-      background: var(--bg-panel, rgba(255, 255, 255, 0.5));
-      border-top: 1px solid var(--border-light, rgba(0, 0, 0, 0.05));
-      color: var(--text-dim, #64748b);
-    }
-    .footer-content { max-width: 800px; margin: 0 auto; padding: 0 16px; }
-    .footer-tabs { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
-    .footer-tab { font-weight: 700; font-size: 0.75rem; padding: 4px 8px; white-space: nowrap; color: inherit; text-decoration: none; position: relative; transition: color 0.3s; }
-    .footer-tab::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); bottom: -2px; width: 0; height: 1.5px; background-color: var(--primary, #ff8800); transition: width 0.3s; }
-    .footer-tab.active::after, .footer-tab:hover::after { width: 100%; }
-    .footer-tab.active, .footer-tab:hover { color: var(--primary, #ff8800); }
-    .footer-tab.active { font-weight: 800; text-shadow: 0 0 6px var(--glow, rgba(255, 136, 0, 0.3)); }
-    
-    body.light-theme .footer-tab::after { background-color: var(--primary, #0080ff); }
-    body.light-theme .footer-tab.active, body.light-theme .footer-tab:hover { color: var(--primary, #0080ff); }
-    body.light-theme .footer-tab.active { text-shadow: 0 0 4px var(--glow, rgba(0, 128, 255, 0.2)); }
-    
-    .copyright { text-align: center; font-size: 0.7rem; font-weight: 700; opacity: 0.8; margin-top: 2px; }
-    .footer-welcome { text-align: center; font-size: 0.8rem; font-weight: 800; color: var(--primary, #ff8800); margin-top: 12px; letter-spacing: 0.1em; text-shadow: 0 0 8px var(--glow, rgba(255, 136, 0, 0.3)); }
-    body.light-theme .footer-welcome { color: var(--primary, #0ea5e9); text-shadow: 0 0 6px var(--glow, rgba(14, 165, 233, 0.2)); }
-  `;
-  document.head.appendChild(style);
-
-  // === تحميل التذييل من JSON ===
-  async function loadFooter() {
-    try {
-      // المسار النسبي حسب موقع الصفحة
-      // إذا كانت الصفحة في مجلد فرعي (مثل /funded/) نستخدم ../js/footer.json
-      // وإلا نستخدم /js/footer.json أو js/footer.json
-      const isSubfolder = window.location.pathname.split("/").filter(Boolean).length > 1;
-      const jsonPath = isSubfolder ? "../js/footer.json" : "js/footer.json";
-
-      const res = await fetch(jsonPath);
-      if (!res.ok) throw new Error("Failed to load footer.json");
-      const data = await res.json();
-
-      const tabsHtml = data.tabs
-        .map((tab) => {
-          const target = tab.external ? ' target="_blank"' : "";
-          return `<a href="${tab.url}" class="footer-tab" data-page="${tab.page}"${target}>${tab.label}</a>`;
-        })
-        .join("");
-
-      const footerHTML = `
-        <footer class="footer">
-          <div class="footer-content">
-            <div class="footer-tabs">
-              ${tabsHtml}
-            </div>
-            <div class="copyright">
-              ${data.copyright}
-            </div>
-            <div class="footer-welcome">
-              ${data.welcome}
-            </div>
-          </div>
-        </footer>
-      `;
-
-      const footerElement = document.getElementById("footer");
-      if (footerElement) {
-        footerElement.innerHTML = footerHTML;
-      }
-
-      // Active tab logic
-      setTimeout(() => {
-        const path = window.location.pathname.toLowerCase().trim();
-        const segments = path.split("/").filter((p) => p !== "");
-        let pageKey = "index";
-
-        if (segments.length > 0) {
-          const lastSegment = segments[segments.length - 1].replace(/\.html$/, "");
-          if (lastSegment === "index" || lastSegment === "") {
-            pageKey = segments.length > 1 ? segments[segments.length - 2] : "index";
-          } else {
-            pageKey = lastSegment;
-          }
-        }
-
-        document.querySelectorAll(".footer-tab").forEach((tab) => {
-          if (tab.getAttribute("data-page") === pageKey) {
-            tab.classList.add("active");
-          }
-        });
-      }, 150);
-    } catch (err) {
-      console.error("فشل تحميل التذييل:", err);
-    }
-  }
-
-  loadFooter();
-
-  // Theme
-  function initCommonTheme() {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "light") {
-      document.body.classList.add("light-theme");
-    } else if (savedTheme === "dark") {
-      document.body.classList.remove("light-theme");
-    }
-  }
-  initCommonTheme();
-});
+(() => {
+"use strict";
+const root=document.documentElement,media=window.matchMedia("(prefers-color-scheme: dark)");
+const valid=v=>["auto","dark","light"].includes(v);
+function readPreference(){try{const s=localStorage.getItem("kanba-theme");if(valid(s))return s;const f=localStorage.getItem("ffmt5-theme");return f==="dark"||f==="light"?f:"auto"}catch{return "auto"}}
+let preference=readPreference(),control=null;
+const resolved=()=>preference==="auto"?(media.matches?"dark":"light"):preference;
+function savePreference(){try{localStorage.setItem("kanba-theme",preference);localStorage.setItem("ffmt5-theme",preference);localStorage.setItem("theme",resolved())}catch{}}
+function updateControl(){if(!control)return;const ar=root.lang==="ar",labels=ar?{auto:"تلقائي",dark:"داكن",light:"فاتح"}:{auto:"Auto",dark:"Dark",light:"Light"},icons={auto:"◐",dark:"☾",light:"☀"};control.textContent=icons[preference]+" "+labels[preference];control.title=ar?"المظهر: "+labels[preference]+" · اضغط للتبديل":"Appearance: "+labels[preference]+" · Click to change";control.setAttribute("aria-label",control.title);control.setAttribute("aria-pressed",String(preference!=="auto"));control.dataset.mode=preference}
+function applyTheme(){const mode=resolved();root.dataset.theme=mode;root.style.colorScheme=mode;if(document.body){document.body.dataset.theme=mode;for(const [c,on] of [["light-theme",mode==="light"],["dark-theme",mode==="dark"],["theme-light",mode==="light"],["theme-dark",mode==="dark"]])document.body.classList.toggle(c,on)}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=mode==="light"?"#E8E1D5":"#1B2936";updateControl()}
+function mountThemeControl(){if(document.getElementById("kanba-theme-control"))return;control=document.createElement("button");control.type="button";control.id="kanba-theme-control";control.className="kanba-theme-control";control.addEventListener("click",()=>{preference=preference==="auto"?"dark":preference==="dark"?"light":"auto";savePreference();applyTheme()});const toolbar=document.querySelector(".site-tools");if(toolbar){toolbar.appendChild(control);control.classList.add("in-toolbar")}else document.body.appendChild(control);updateControl()}
+function pageKey(){const a=location.pathname.toLowerCase().split("/").filter(Boolean);let k=a.length?a[a.length-1].replace(/\.html$/,""):"index";if(k==="index")k=a.length>1?a[a.length-2]:"index";return k==="ffmt5"?"funded":k||"index"}
+function safeHref(raw){const v=String(raw||"#").trim();if(/^(https?:)?\/\//i.test(v)||/^(mailto:|tel:|#)/i.test(v))return v;return "/"+v.replace(/^\/+/,"")}
+async function mountFooter(){let host=document.getElementById("footer");if(!host){host=document.createElement("div");host.id="footer";document.body.appendChild(host)}host.classList.add("kanba-footer-host");try{const u=new URL("/js/footer.json?v=40",location.origin).href,r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error("footer.json HTTP "+r.status);const data=await r.json();if(!Array.isArray(data.tabs))throw Error("Invalid footer data");const footer=document.createElement("footer"),content=document.createElement("div"),tabs=document.createElement("nav");footer.className="kanba-footer";content.className="kanba-footer-content";tabs.className="kanba-footer-tabs";tabs.setAttribute("aria-label","Site navigation");const current=pageKey();for(const item of data.tabs){const a=document.createElement("a"),raw=String(item.url||"#").trim(),external=/^https?:\/\//i.test(raw)||raw.startsWith("//");a.className="kanba-footer-link";a.href=safeHref(raw);a.textContent=String(item.label||"");a.dataset.page=String(item.page||"").toLowerCase();if(external){a.target="_blank";a.rel="noopener noreferrer"}if(a.dataset.page===current||(current==="ffmt5"&&a.dataset.page==="funded")){a.classList.add("active");a.setAttribute("aria-current","page")}tabs.appendChild(a)}const copy=document.createElement("div"),welcome=document.createElement("div");copy.className="kanba-footer-copy";copy.textContent=String(data.copyright||"");welcome.className="kanba-footer-welcome";welcome.textContent=String(data.welcome||"");content.append(tabs,copy,welcome);footer.appendChild(content);host.replaceChildren(footer)}catch(e){console.error("Kanba footer failed:",e)}}
+applyTheme();function start(){mountThemeControl();applyTheme();mountFooter()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+if(media.addEventListener)media.addEventListener("change",()=>{if(preference==="auto")applyTheme()});else if(media.addListener)media.addListener(()=>{if(preference==="auto")applyTheme()});
+window.addEventListener("storage",e=>{if(e.key==="kanba-theme"&&valid(e.newValue)){preference=e.newValue;applyTheme()}});
+})();

@@ -35,7 +35,7 @@
     },
     {
       "label": "QR generate free",
-      "url": "qr",
+      "url": "/qr",
       "page": "qr"
     },
     {
@@ -43,8 +43,8 @@
       "url": "/ff",
       "page": "FF"
     },
-   {
-      "label":"ForAxis Funded", 
+    {
+      "label": "ForAxis Funded",
       "url": "https://dashboard.foraxis.com/?ref=SIYULATI",
       "page": "ForAxis"
     },

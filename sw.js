@@ -1,6 +1,6 @@
-const CACHE_VERSION = "kanba-v29";
-const IMAGE_CACHE = "kanba-images-v29";
-const STATIC_CACHE = "kanba-static-v29";
+const CACHE_VERSION = "kanba-v46";
+const IMAGE_CACHE = "kanba-images-v46";
+const STATIC_CACHE = "kanba-static-v46";
 
 // صفحات الموقع الأساسية وملفات التطبيقات المشتركة.
 const STATIC_ASSETS = [
@@ -43,11 +43,13 @@ const STATIC_ASSETS = [
   "/css/ccr.css",
   "/css/kanba.css",
   "/css/qr.css",
+  "/css/site-ui.css",
 
   "/js/ccr.js",
   "/js/common.js",
   "/js/kanba.js",
   "/js/nav.js",
+  "/js/qr-app.js",
   "/js/scan.js",
   "/js/write.js",
   "/js/footer.json",
