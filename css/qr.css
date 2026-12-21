@@ -120,7 +120,6 @@ textarea::placeholder { color: var(--dim); }
   border: 1px solid var(--line); border-radius: 16px; background: #fff; cursor: zoom-in;
 }
 .card canvas { display: none; }
-.card.inverted { background: #000; border-color: #333; }
 .card img { display: block; width: 100%; height: auto; }
 .out-text {
   width: 100%; min-height: 160px; max-height: 48dvh; overflow: auto;
