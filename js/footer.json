@@ -29,7 +29,7 @@
     },
     {
       "label": "news trade video",
-      "url": "/v.html",
+      "url": "/v",
       "page": "v",
       "external": true
     },
