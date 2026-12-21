@@ -111,5 +111,5 @@ function calcCycle(){const a=accounts[+document.getElementById('cycleSize').valu
 const checks=[...document.querySelectorAll('#payoutChecklist input')];function updateChecks(){const n=checks.filter(c=>c.checked).length;document.getElementById('checkProgress').style.width=(n/checks.length*100)+'%';document.getElementById('checkCount').textContent=`${n} من ${checks.length} مكتملة`};checks.forEach(c=>c.addEventListener('change',updateChecks));updateChecks();
 document.getElementById('topTheme').addEventListener('click',()=>{const root=document.documentElement;const current=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');root.dataset.theme=current==='dark'?'light':'dark';});
 </script>
-<script src="/js/common.js?v=38" defer></script>
+<script src="/js/common.js?v=39" defer></script>
 </body></html>
