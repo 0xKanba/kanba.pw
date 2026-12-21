@@ -78,8 +78,9 @@
 </head>
 <body>
 
-  <div class="feed" id="feed"></div>
-  <div id="footer"></div>
+  <div class="feed" id="feed">
+    <div id="footer"></div>
+  </div>
 
   <script>
     // مصفوفة الصور
@@ -133,7 +134,8 @@
       observer.observe(slide); // ربط الشريحة بالمراقب
     });
 
-    feed.appendChild(fragment);
+    // Keep the shared footer after all slides inside the same scroll container.
+    feed.insertBefore(fragment, document.getElementById("footer"));
   </script>
 
   <script src="/js/common.js"></script>
