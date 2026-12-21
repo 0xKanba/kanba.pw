@@ -279,7 +279,7 @@ function wireRuleTooltips(root){
   if(!button||!panel)return;
   button.dataset.ffRuleTooltipTrigger="1";
   tooltip.classList.remove("pointer-coarse:hidden");
-  const duplicate=tooltip.parentElement?.querySelector('span[aria-label^="Rules:"]');if(duplicate)duplicate.hidden=true;
+  tooltip.parentElement?.querySelectorAll("span[aria-label]").forEach(el=>{if(!tooltip.contains(el))el.hidden=true;});
   panel.removeAttribute("popover");panel.hidden=true;panel.setAttribute("role","tooltip");
   panel.style.position="fixed";panel.style.zIndex="1000";panel.style.width="min(280px, calc(100vw - 32px))";panel.style.maxHeight="min(70vh, 420px)";panel.style.overflowY="auto";panel.style.pointerEvents="auto";
   if(!panel.id)panel.id="ff-solo-rules-note";button.setAttribute("aria-controls",panel.id);button.setAttribute("aria-expanded","false");
@@ -288,9 +288,10 @@ function wireRuleTooltips(root){
  const close=tooltip=>{const panel=tooltip.querySelector("[data-flux-tooltip-content]"),button=tooltip.querySelector('button[data-ff-rule-tooltip-trigger]');if(panel)panel.hidden=true;if(button)button.setAttribute("aria-expanded","false");tooltip.removeAttribute("data-ff-tooltip-open");};
  const place=tooltip=>{
   const button=tooltip.querySelector('button[data-ff-rule-tooltip-trigger]'),panel=tooltip.querySelector("[data-flux-tooltip-content]");if(!button||!panel)return;
-  const rect=button.getBoundingClientRect(),gap=8,edge=16,width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+  const rect=button.getBoundingClientRect(),gap=8,edge=16,width=document.documentElement.clientWidth,height=document.documentElement.clientHeight,rtl=(document.documentElement.dir||root.dir)==="rtl";
+  panel.dir=rtl?"rtl":"ltr";panel.style.direction=rtl?"rtl":"ltr";
   panel.hidden=false;panel.style.left="0px";panel.style.top="0px";
-  const box=panel.getBoundingClientRect();let left=Math.max(edge,Math.min(rect.left,width-box.width-edge)),top=rect.bottom+gap;
+  const box=panel.getBoundingClientRect(),anchorLeft=rtl?rect.right-box.width:rect.left;let left=Math.max(edge,Math.min(anchorLeft,width-box.width-edge)),top=rect.bottom+gap;
   if(top+box.height>height-edge)top=rect.top-box.height-gap;
   top=Math.max(edge,Math.min(top,height-box.height-edge));panel.style.left=left+"px";panel.style.top=top+"px";
  };
