@@ -37,30 +37,32 @@ $("download-qr").addEventListener("click",async()=>{const canvas=composedCanvas(
 $("copy-content").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.text);notify("copied")}catch{notify("copyFailed")}});
 
 const cameraPanel=$("camera-panel"),cameraVideo=$("camera-video"),cameraButton=$("open-camera"),cameraSwitch=$("switch-camera");
+let cameraGeneration=0;
 function cameraText(key){
  const ar=state.lang==="ar";
  const words={
   point:ar?"وجّه الكاميرا نحو رمز QR":"Point the camera at a QR code",
-  starting:ar?"جارٍ تشغيل الكاميرا الخلفية…":"Starting rear camera…",
-  front:ar?"التبديل إلى الكاميرا الأمامية":"Switch to front camera",
-  back:ar?"التبديل إلى الكاميرا الخلفية":"Switch to rear camera",
-  failed:ar?"تعذّر تشغيل الكاميرا الخلفية. تحقق من إذن الكاميرا أو توفرها.":"Could not start the rear camera. Check camera permission and availability.",
-  black:ar?"الكاميرا لم ترسل صورة. أغلق التطبيقات الأخرى التي تستخدم الكاميرا ثم أعد المحاولة.":"The camera did not provide a video frame. Close other apps using the camera and try again."
+  starting:ar?"جارٍ تشغيل الكاميرا…":"Starting camera…",
+  front:ar?"استخدم الكاميرا الأمامية":"Use front camera",
+  back:ar?"استخدم الكاميرا الخلفية":"Use rear camera",
+  failed:ar?"تعذّر تشغيل الكاميرا المطلوبة. تحقق من الأذونات وتوفرها.":"Could not start the requested camera. Check permissions and availability.",
+  black:ar?"الكاميرا تعمل لكن لا ترسل صورة. أغلق التطبيقات الأخرى التي تستخدمها.":"Camera opened but no video frames arrived. Close other apps using the camera."
  };
  return words[key]||"";
 }
 function updateCameraSwitchLabel(){
- const label=cameraSwitch.querySelector("[data-i18n]");
  const text=state.cameraFacing==="environment"?cameraText("front"):cameraText("back");
+ const label=cameraSwitch.querySelector("[data-i18n]");
  if(label)label.textContent=text;
  cameraSwitch.setAttribute("aria-label",text);
  cameraSwitch.hidden=false;
- cameraSwitch.style.display="flex";
 }
 function stopCamera(hide=true){
- try{if(state.cameraControls&&typeof state.cameraControls.stop==="function")state.cameraControls.stop()}catch{}
- try{if(state.cameraReader&&typeof state.cameraReader.reset==="function")state.cameraReader.reset()}catch{}
+ cameraGeneration++;
+ const controls=state.cameraControls,reader=state.cameraReader;
  state.cameraControls=null;state.cameraReader=null;
+ try{controls?.stop()}catch{}
+ try{reader?.reset()}catch{}
  try{cameraVideo.srcObject?.getTracks().forEach(track=>track.stop())}catch{}
  try{cameraVideo.pause()}catch{}
  cameraVideo.srcObject=null;
@@ -76,90 +78,104 @@ function displayDecoded(value){
 function cameraErrorMessage(error){
  const name=error?.name||"";
  if(name==="NotAllowedError"||name==="PermissionDeniedError"||name==="SecurityError")return t("cameraDenied");
- if(name==="NotFoundError"||name==="DevicesNotFoundError"||name==="OverconstrainedError")return t("cameraUnavailable");
- return cameraText("failed");
+ if(name==="NotFoundError"||name==="DevicesNotFoundError")return t("cameraUnavailable");
+ if(name==="OverconstrainedError")return cameraText("failed");
+ return error?.message==="Camera frame timeout"?cameraText("black"):cameraText("failed");
 }
-async function waitForCameraFrame(){
+async function waitForCameraFrame(generation){
  if(cameraVideo.videoWidth>0&&cameraVideo.videoHeight>0)return;
  await new Promise((resolve,reject)=>{
   let done=false;
-  const finish=(error)=>{if(done)return;done=true;clearTimeout(timer);cameraVideo.removeEventListener("loadedmetadata",check);cameraVideo.removeEventListener("playing",check);error?reject(error):resolve()};
-  const check=()=>{if(cameraVideo.videoWidth>0&&cameraVideo.videoHeight>0)finish()};
-  const timer=setTimeout(()=>finish(new Error("Camera stream has no video frame")),6500);
-  cameraVideo.addEventListener("loadedmetadata",check);cameraVideo.addEventListener("playing",check);
-  check();
+  const finish=error=>{if(done)return;done=true;clearTimeout(timer);cameraVideo.removeEventListener("loadedmetadata",check);cameraVideo.removeEventListener("playing",check);error?reject(error):resolve()};
+  const check=()=>{if(generation!==cameraGeneration)return finish(new Error("Camera start cancelled"));if(cameraVideo.videoWidth>0&&cameraVideo.videoHeight>0)finish()};
+  const timer=setTimeout(()=>finish(new Error("Camera frame timeout")),8000);
+  cameraVideo.addEventListener("loadedmetadata",check);cameraVideo.addEventListener("playing",check);check();
  });
 }
-async function startCamera(deviceId=null,initial=false,facing=state.cameraFacing){
+async function startCamera(facing){
+ const generation=++cameraGeneration;
  const hints=new Map();
  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]);
  if(ZXing.DecodeHintType.ALSO_INVERTED)hints.set(ZXing.DecodeHintType.ALSO_INVERTED,true);
- state.cameraReader=new ZXing.BrowserMultiFormatReader(hints,250);
+ const reader=new ZXing.BrowserMultiFormatReader(hints,250);
+ state.cameraReader=reader;
  cameraVideo.autoplay=true;cameraVideo.muted=true;cameraVideo.playsInline=true;
- const video=deviceId
-  ?{deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}
-  :{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}};
- state.cameraControls=await state.cameraReader.decodeFromConstraints({audio:false,video},cameraVideo,(result)=>{
-  if(result&&result.getText){const value=result.getText();stopCamera(true);displayDecoded(value)}
+ const constraints={audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}};
+ const controls=await reader.decodeFromConstraints(constraints,cameraVideo,(result,error)=>{
+  if(generation!==cameraGeneration)return;
+  if(result?.getText){const value=result.getText();stopCamera(true);displayDecoded(value)}
  });
+ if(generation!==cameraGeneration){try{controls.stop()}catch{};return}
+ state.cameraControls=controls;
  state.cameraFacing=facing;
  try{await cameraVideo.play()}catch{}
- await waitForCameraFrame();
- if(initial){
-  state.cameraDevices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
-  const activeId=cameraVideo.srcObject?.getVideoTracks?.()[0]?.getSettings?.().deviceId;
-  const activeIndex=state.cameraDevices.findIndex(d=>d.deviceId===activeId);
-  const rearIndex=state.cameraDevices.findIndex(d=>/back|rear|environment|world/i.test(d.label||""));
-  state.cameraDeviceIndex=activeIndex>=0?activeIndex:0;
-  if(rearIndex>=0&&state.cameraDevices[rearIndex].deviceId&&state.cameraDevices[rearIndex].deviceId!==activeId){
-   const rearId=state.cameraDevices[rearIndex].deviceId;
-   stopCamera(false);
-   await startCamera(rearId,false,"environment");
-   state.cameraDeviceIndex=rearIndex;
-  }else if(cameraVideo.srcObject?.getVideoTracks?.()[0]?.getSettings?.().facingMode==="user"){
-   throw new Error("Rear camera unavailable");
-  }
- }
+ await waitForCameraFrame(generation);
+ if(generation!==cameraGeneration)throw new Error("Camera start cancelled");
+ const track=cameraVideo.srcObject?.getVideoTracks?.()[0];
+ const settings=track?.getSettings?.()||{};
+ const actual=settings.facingMode;
+ state.cameraDevices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+ state.cameraDeviceIndex=state.cameraDevices.findIndex(d=>d.deviceId===settings.deviceId);
+ const activeLabel=state.cameraDevices[state.cameraDeviceIndex]?.label||"";
+ const labelSaysFront=/front|user|facetime/i.test(activeLabel);
+ const labelSaysRear=/back|rear|environment|world/i.test(activeLabel);
+ if((actual==="user"&&facing==="environment")||(actual==="environment"&&facing==="user")||(facing==="environment"&&labelSaysFront)||(facing==="user"&&labelSaysRear))throw new Error("Requested camera was not selected");
  $("camera-status").textContent=cameraText("point");
  updateCameraSwitchLabel();
 }
-$("close-camera").addEventListener("click",()=>stopCamera(true));
-cameraSwitch.addEventListener("click",async()=>{
+async function switchCamera(){
  if(cameraSwitch.disabled||cameraPanel.hidden)return;
- const previousFacing=state.cameraFacing||"environment";
- const previousId=cameraVideo.srcObject?.getVideoTracks?.()[0]?.getSettings?.().deviceId;
- const nextFacing=previousFacing==="environment"?"user":"environment";
- let nextId=null;
- if(state.cameraDevices?.length>1){
-  const nextIndex=state.cameraDevices.findIndex((d,i)=>i!==state.cameraDeviceIndex&&d.deviceId!==previousId);
-  if(nextIndex>=0){nextId=state.cameraDevices[nextIndex].deviceId;state.cameraDeviceIndex=nextIndex}
- }
- cameraSwitch.disabled=true;$("camera-status").textContent=cameraText("starting");
+ const previous=state.cameraFacing||"environment";
+ const next=previous==="environment"?"user":"environment";
+ cameraSwitch.disabled=true;
+ $("camera-status").textContent=cameraText("starting");
+ const previousStream=cameraVideo.srcObject;
  try{
   stopCamera(false);
-  await startCamera(nextId,false,nextFacing);
+  try{
+   await startCamera(next);
+  }catch(firstError){
+   // Some Android browsers expose device IDs but ignore facingMode.
+   const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+   const pattern=next==="environment"?/back|rear|environment|world/i:/front|user|facetime/i;
+   const target=devices.find(d=>pattern.test(d.label||""));
+   if(!target)throw firstError;
+   stopCamera(false);
+   const generation=++cameraGeneration;
+   const hints=new Map([[ZXing.DecodeHintType.TRY_HARDER,true],[ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]]]);
+   const reader=new ZXing.BrowserMultiFormatReader(hints,250);state.cameraReader=reader;
+   const controls=await reader.decodeFromConstraints({audio:false,video:{deviceId:{exact:target.deviceId},width:{ideal:1280},height:{ideal:720}}},cameraVideo,(result)=>{
+    if(generation!==cameraGeneration)return;
+    if(result?.getText){const value=result.getText();stopCamera(true);displayDecoded(value)}
+   });
+   if(generation!==cameraGeneration){controls.stop();return}
+   state.cameraControls=controls;state.cameraFacing=next;
+   try{await cameraVideo.play()}catch{}
+   await waitForCameraFrame(generation);
+   state.cameraDevices=devices;state.cameraDeviceIndex=devices.findIndex(d=>d.deviceId===target.deviceId);
+   $("camera-status").textContent=cameraText("point");updateCameraSwitchLabel();
+  }
  }catch(error){
   stopCamera(false);
-  state.cameraFacing=previousFacing;
-  try{await startCamera(previousId||null,false,previousFacing)}
-  catch(recoveryError){
+  try{await startCamera(previous)}catch(recoveryError){
    stopCamera(false);
    $("camera-status").textContent=cameraErrorMessage(error);
    say("read-message",cameraErrorMessage(error));
    updateCameraSwitchLabel();
   }
  }finally{cameraSwitch.disabled=false}
-});
+}
+$("close-camera").addEventListener("click",()=>stopCamera(true));
+cameraSwitch.addEventListener("click",switchCamera);
 cameraButton.addEventListener("click",async()=>{
  if(state.busy||state.cameraControls)return;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){say("read-message",t("cameraSecure"));return}
  if(!window.ZXing?.BrowserMultiFormatReader){say("read-message",t("libScan"));return}
- cameraButton.disabled=true;cameraPanel.hidden=false;
- cameraSwitch.hidden=false;cameraSwitch.style.display="flex";
+ cameraButton.disabled=true;cameraPanel.hidden=false;cameraSwitch.hidden=false;
  $("camera-status").textContent=cameraText("starting");say("read-message","");
- state.cameraDevices=[];state.cameraDeviceIndex=0;state.cameraFacing="environment";
- try{await startCamera(null,true,"environment")}
+ state.cameraFacing="environment";cameraSwitch.hidden=false;
+ try{await startCamera("environment")}
  catch(error){
   stopCamera(false);
   $("camera-status").textContent=cameraErrorMessage(error);

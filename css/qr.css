@@ -177,3 +177,13 @@ html,body{
 .camera-switch[hidden]{display:none!important}
 .camera-frame video{width:100%;height:auto;min-height:210px;max-height:58dvh;object-fit:contain;background:#080b10}
 @media(max-width:520px){.camera-switch-row{padding:10px 0 5px}.camera-switch:not([hidden]){min-height:48px;font-size:13px}.camera-frame video{min-height:220px}}
+
+/* Force camera controls to remain reachable on narrow mobile screens */
+.camera-panel{display:block;width:100%;box-sizing:border-box}
+.camera-panel[hidden]{display:none!important}
+.camera-switch-row{display:flex!important;position:relative;z-index:20;width:100%;min-height:48px;box-sizing:border-box}
+.camera-switch:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:21;flex:1 1 100%;width:100%;min-height:48px;align-items:center;justify-content:center;gap:9px;padding:10px 14px;background:var(--site-surface);color:var(--qr-accent);border:2px solid var(--qr-accent);border-radius:12px;font-size:13px;font-weight:900;cursor:pointer;pointer-events:auto}
+.camera-switch[hidden]{display:none!important}
+.camera-switch:disabled{opacity:.55}
+.camera-frame video{display:block;width:100%;min-height:220px;max-height:60dvh;object-fit:contain;background:#080b10}
+@media(max-width:520px){.camera-switch-row{padding:10px 0 5px}.camera-switch:not([hidden]){min-height:52px;font-size:14px}.camera-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}}
