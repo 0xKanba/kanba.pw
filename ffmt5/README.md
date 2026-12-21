@@ -18,4 +18,4 @@ Open `http://127.0.0.1:3009/ffmt5/` after placing this folder in the kanba.pw re
 - Responsive layout for phones, tablets, and desktop.
 - Search metadata, social preview metadata, and SVG favicon.
 
-The 61 rule fragments under `data/` are the content source. `assets/icons.svg` contains the SVG symbols referenced by those fragments. No framework, package installation, or external runtime is required.
+The 52 rule fragments under `data/` are the content source. `assets/icons.svg` contains the SVG symbols referenced by those fragments. No framework, package installation, or external runtime is required.
