@@ -69,3 +69,53 @@ button:disabled{opacity:.4;cursor:not-allowed}.full-button{width:100%}
 .qr-zoom{position:fixed;inset:0;z-index:2147483002;display:grid;place-items:center;padding:22px;background:#000d}.qr-zoom img{max-width:min(90vw,620px);max-height:85dvh;background:#fff;padding:14px;border-radius:16px;object-fit:contain}.qr-zoom button{position:absolute;top:18px;right:18px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#111;font-size:22px}
 @media(max-width:520px){.scan-input-row{grid-template-columns:minmax(0,1fr) 94px;gap:7px}.camera-button{min-width:0;padding:8px;font-size:10px}.camera-footer{align-items:flex-start}.qr-app{width:calc(100% - 22px);padding-top:13px}.panel{padding:15px;border-radius:14px}.mode-tab{padding:9px 13px}.qr-output{width:min(100%,250px)}}
 @media(prefers-reduced-motion:reduce){.qr-app *{transition:none!important;animation:none!important}}
+
+/* QR mobile refinement */
+.qr-topbar{min-height:42px}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.qr-preferences{display:flex;align-items:center;gap:8px}
+.qr-preferences .site-tools{display:flex;align-items:center}
+.qr-preferences .kanba-theme-control.in-toolbar{min-height:34px;padding:0 11px;font-size:11px}
+.camera-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.camera-switch{display:inline-flex;align-items:center;gap:5px}
+.camera-switch[hidden]{display:none!important}
+.camera-switch>span:first-child{font-size:18px;line-height:1}
+.camera-frame video{object-position:center}
+@media(max-width:520px){
+ .qr-app{width:calc(100% - 20px);padding:10px 0 max(28px,env(safe-area-inset-bottom))}
+ .qr-topbar{align-items:flex-start;margin-bottom:14px;gap:8px}
+ .qr-brand{padding-top:8px}
+ .top-actions{align-items:flex-end;gap:5px}
+ .status-pill{font-size:9px}
+ .qr-preferences{flex-direction:column;align-items:stretch;gap:6px}
+ .qr-preferences .site-tools{width:100%}
+ .qr-preferences .kanba-theme-control.in-toolbar{width:100%;min-height:34px;justify-content:center}
+ .language-button{width:100%;height:34px}
+ .mode-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;box-sizing:border-box;margin-bottom:10px}
+ .mode-tab{padding:11px 8px;font-size:12px}
+ .panel{padding:14px;border-radius:13px}
+ .panel-heading{margin-bottom:12px}
+ #qr-content{min-height:112px;font-size:16px}
+ .quick-actions{gap:7px}
+ .quick-chip{min-height:34px;padding:0 12px;font-size:11px}
+ .primary-button,.secondary-button{min-height:44px;font-size:12px}
+ .scan-input-row{grid-template-columns:minmax(0,1fr) 104px;gap:8px}
+ .upload-zone{min-height:126px;padding:8px;box-sizing:border-box}
+ .camera-button{min-height:126px;min-width:0}
+ .camera-panel{padding:8px}
+ .camera-frame{min-height:210px;max-height:58dvh}
+ .camera-frame video{max-height:58dvh;min-height:210px;object-fit:cover}
+ .camera-guide{width:min(66%,240px)}
+ .camera-footer{align-items:center;flex-wrap:wrap}
+ .camera-actions{width:100%;justify-content:space-between;border-top:1px solid var(--site-border);padding-top:5px}
+ .camera-actions .text-button{font-size:11px}
+ .reader-actions{gap:7px}
+ .reader-actions>*{min-width:0;padding-inline:8px}
+ .qr-output{width:min(100%,260px)}
+}
+@media(max-width:360px){
+ .scan-input-row{grid-template-columns:minmax(0,1fr) 88px}
+ .camera-button{font-size:10px}
+ .status-pill{display:none}
+ .qr-brand{font-size:12px}
+}
