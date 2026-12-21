@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="stylesheet" href="/css/site-ui.css?v=2">
-<link rel="stylesheet" href="/css/qr.css?v=12">
+<link rel="stylesheet" href="/css/qr.css?v=13">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
 <script src="/js/qr-app.js?v=6" defer></script>
@@ -114,12 +114,12 @@
           <video id="camera-video" autoplay playsinline muted></video>
           <div class="camera-guide" aria-hidden="true"></div>
         </div>
+        <div class="camera-switch-row">
+          <button class="camera-switch" id="switch-camera" type="button" hidden aria-label="Switch camera"><span aria-hidden="true">⇄</span><span data-i18n="switchCamera">Switch camera</span></button>
+        </div>
         <div class="camera-footer">
           <span id="camera-status" role="status" aria-live="polite" data-i18n="cameraPoint">Point the camera at a QR code</span>
-          <div class="camera-actions">
-            <button class="text-button camera-switch" id="switch-camera" type="button" hidden aria-label="Switch camera"><span aria-hidden="true">⇄</span><span data-i18n="switchCamera">Switch camera</span></button>
-            <button class="text-button" id="close-camera" type="button" data-i18n="closeCamera">Close camera</button>
-          </div>
+          <button class="text-button" id="close-camera" type="button" data-i18n="closeCamera">Close camera</button>
         </div>
       </section>
       <div class="picked-file" id="picked-file" hidden></div>
