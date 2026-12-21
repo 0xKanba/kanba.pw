@@ -32,3 +32,16 @@ body{min-height:100vh}
 #rules img,#rules svg{max-width:100%}
 @media(max-width:640px){#rules{width:calc(100% - 20px);padding-top:68px;padding-bottom:24px}.site-tools{top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}.tool-button{width:36px;height:36px;border-radius:9px}#rules nav{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}#rules article{min-width:0}#rules h1,#rules h2{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Notional volume: make the exposure chart readable and color-linked to its symbols. */
+#rules #notional-volume .relative.flex.w-full > span:nth-child(1){background-color:#16a34a!important}
+#rules #notional-volume .relative.flex.w-full > span:nth-child(2){background-color:#22c55e!important}
+#rules #notional-volume .relative.flex.w-full > span:nth-child(3){background-color:#4ade80!important}
+#rules #notional-volume .relative.flex.w-full{background-color:#171717!important}
+#rules #notional-volume ul li:nth-child(1){background-color:#16a34a1c!important;border:1px solid #16a34a66!important}
+#rules #notional-volume ul li:nth-child(1) span{color:#86efac!important}
+#rules #notional-volume ul li:nth-child(2){background-color:#22c55e1c!important;border:1px solid #22c55e66!important}
+#rules #notional-volume ul li:nth-child(2) span{color:#86efac!important}
+#rules #notional-volume ul li:nth-child(3){background-color:#4ade801c!important;border:1px solid #4ade8066!important}
+#rules #notional-volume ul li:nth-child(3) span{color:#bbf7d0!important}
