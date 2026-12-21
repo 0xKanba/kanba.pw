@@ -265,11 +265,11 @@ function localizeFragment(root){
 function extractBindings(root){
  root.querySelectorAll('[role="tablist"]').forEach(list=>{
   let owner=list.parentElement;
-  while(owner&&root.contains(owner)&&!(/\\btab\\s*:/.test(owner.getAttribute("x-data")||"")))owner=owner.parentElement;
+  while(owner&&root.contains(owner)&&!(/\btab\s*:/.test(owner.getAttribute("x-data")||"")))owner=owner.parentElement;
   if(owner)owner.dataset.ffTabScope="1";
-  list.querySelectorAll('[role="tab"]').forEach(button=>{const expression=button.getAttribute("x-on:click")||"",match=expression.match(/tab\\s*=\\s*['"]([^'"]+)['"]/);if(match)button.dataset.ffTab=match[1];});
+  list.querySelectorAll('[role="tab"]').forEach(button=>{const expression=button.getAttribute("x-on:click")||"",match=expression.match(/tab\s*=\s*['"]([^'"]+)['"]/);if(match)button.dataset.ffTab=match[1];});
  });
- root.querySelectorAll("[x-show]").forEach(panel=>{const expression=panel.getAttribute("x-show")||"",match=expression.match(/tab\\s*===?\\s*['"]([^'"]+)['"]/);if(match)panel.dataset.ffShow=match[1];});
+ root.querySelectorAll("[x-show]").forEach(panel=>{const expression=panel.getAttribute("x-show")||"",match=expression.match(/tab\s*===?\s*['"]([^'"]+)['"]/);if(match)panel.dataset.ffShow=match[1];});
  root.querySelectorAll("*").forEach(el=>Array.from(el.attributes).forEach(attribute=>{if(attribute.name.startsWith("x-")||attribute.name.startsWith("wire:"))el.removeAttribute(attribute.name);}));
 }
 function wireAccordions(root){
