@@ -234,6 +234,7 @@ function remember(map,key,value,max){map.delete(key);map.set(key,value);while(ma
 function hashId(){if(!location.hash)return "";try{return decodeURIComponent(location.hash.slice(1));}catch{return location.hash.slice(1);}}
 function resolvedTheme(){return theme==="auto"?(media.matches?"dark":"light"):theme;}
 function applyTheme(){
+ theme=safeStorage.get("kanba-theme",safeStorage.get("ffmt5-theme","auto"));if(!["auto","light","dark"].includes(theme))theme="auto";
  const resolved=resolvedTheme(),root=document.documentElement;root.dataset.theme=resolved;root.style.colorScheme=resolved;
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=resolved==="light"?"#E8E1D5":"#283848";
  const next=resolved==="dark"?"light":"dark",ar=language==="ar";
