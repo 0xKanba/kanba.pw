@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+function initKanbaCommon() {
   // === CSS ===
   const style = document.createElement("style");
   style.textContent = `
@@ -37,16 +37,19 @@ document.addEventListener("DOMContentLoaded", function () {
   `;
   document.head.appendChild(style);
 
+  const footerHost = document.getElementById("footer");
+  if (footerHost) {
+    footerHost.style.display = "block";
+    footerHost.style.width = "100%";
+    footerHost.style.position = "relative";
+    footerHost.style.zIndex = "1";
+  }
+
   // === تحميل التذييل من JSON ===
   async function loadFooter() {
     try {
-      // المسار النسبي حسب موقع الصفحة
-      // إذا كانت الصفحة في مجلد فرعي (مثل /funded/) نستخدم ../js/footer.json
-      // وإلا نستخدم /js/footer.json أو js/footer.json
-      const isSubfolder = window.location.pathname.split("/").filter(Boolean).length > 1;
-      const jsonPath = isSubfolder ? "../js/footer.json" : "js/footer.json";
-
-      const res = await fetch(jsonPath);
+      // مسار مطلق ثابت يعمل من الجذر ومن جميع المجلدات الفرعية.
+      const res = await fetch("/js/footer.json", { cache: "no-cache" });
       if (!res.ok) throw new Error("Failed to load footer.json");
       const data = await res.json();
 
@@ -74,9 +77,8 @@ document.addEventListener("DOMContentLoaded", function () {
       `;
 
       const footerElement = document.getElementById("footer");
-      if (footerElement) {
-        footerElement.innerHTML = footerHTML;
-      }
+      if (!footerElement) throw new Error("Missing #footer mount point");
+      footerElement.innerHTML = footerHTML;
 
       // Active tab logic
       setTimeout(() => {
@@ -101,6 +103,8 @@ document.addEventListener("DOMContentLoaded", function () {
       }, 150);
     } catch (err) {
       console.error("فشل تحميل التذييل:", err);
+      const footerElement = document.getElementById("footer");
+      if (footerElement) footerElement.innerHTML = '<footer class="footer" role="status">Footer could not be loaded. Please refresh the page.</footer>';
     }
   }
 
@@ -116,4 +120,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
   initCommonTheme();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initKanbaCommon, { once: true });
+} else {
+  initKanbaCommon();
+}

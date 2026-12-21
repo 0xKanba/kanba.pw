@@ -1,6 +1,6 @@
-const CACHE_VERSION = "kanba-v29";
-const IMAGE_CACHE = "kanba-images-v29";
-const STATIC_CACHE = "kanba-static-v29";
+const CACHE_VERSION = "kanba-v34";
+const IMAGE_CACHE = "kanba-images-v34";
+const STATIC_CACHE = "kanba-static-v34";
 
 // صفحات الموقع الأساسية وملفات التطبيقات المشتركة.
 const STATIC_ASSETS = [
