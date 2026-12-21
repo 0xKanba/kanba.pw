@@ -270,6 +270,7 @@ function extractBindings(root){
   list.querySelectorAll('[role="tab"]').forEach(button=>{const expression=button.getAttribute("x-on:click")||"",match=expression.match(/tab\s*=\s*['"]([^'"]+)['"]/);if(match)button.dataset.ffTab=match[1];});
  });
  root.querySelectorAll("[x-show]").forEach(panel=>{const expression=panel.getAttribute("x-show")||"",match=expression.match(/tab\s*===?\s*['"]([^'"]+)['"]/);if(match)panel.dataset.ffShow=match[1];});
+ root.querySelectorAll("[x-cloak], [x-bind\\:hidden]").forEach(el=>{if(el.hasAttribute("x-cloak")||el.hasAttribute("x-bind:hidden"))el.hidden=true;});
  root.querySelectorAll("*").forEach(el=>Array.from(el.attributes).forEach(attribute=>{if(attribute.name.startsWith("x-")||attribute.name.startsWith("wire:"))el.removeAttribute(attribute.name);}));
 }
 function wireAccordions(root){
