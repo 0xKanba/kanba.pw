@@ -19,7 +19,7 @@ const dictionary={
 "Stage Two":"المرحلة الثانية",
 "The same window covers every instrument, Asian indices included.":"النافذة نفسها تشمل جميع الأدوات، بما فيها مؤشرات الأسواق الآسيوية.",
 "$1,000,000 open at once":"إجمالي مراكز مفتوحة بقيمة مليون دولار في الوقت نفسه.",
-"High Frequency Trading":"التداول عالي التردد",
+"High Frequency Trading":"التداول عالي التردد","Profit by trade duration":"الأرباح حسب مدة الصفقة","Top position":"المركز الأعلى ربحًا","Other positions":"بقية المراكز","24-hour UTC window":"نافذة 24 ساعة بتوقيت UTC","Restricted window":"الفترة المقيّدة","Share of total profit":"حصة الأرباح من الإجمالي","Under 2 minutes":"أقل من دقيقتين","2 minutes or more":"دقيقتان فأكثر",
 "Liquidity Abuse":"إساءة استخدام السيولة",
 "Profit Concentration":"تركّز الأرباح",
 "Weekend Holding":"الاحتفاظ خلال عطلة نهاية الأسبوع",
@@ -262,7 +262,58 @@ function applyLanguage(){
 }
 function localizeFragment(root){root.querySelectorAll("svg use[href]").forEach(el=>{const h=el.getAttribute("href");if(h&&h.includes("icons.svg"))el.setAttribute("href","./assets/icons.svg"+h.slice(h.indexOf("#")));});root.querySelectorAll("a[href]").forEach(a=>{const raw=a.getAttribute("href");if(!raw)return;try{const u=new URL(raw,location.href);if(u.pathname.endsWith("/rules")||u.pathname==="/rules"){a.dataset.localPlan=u.searchParams.get("plan")||"";a.dataset.localSize=u.searchParams.get("size")||"";a.href="#";a.removeAttribute("wire:navigate.preserve-scroll");}else if(u.hostname==="finotivefunding.com"&&u.pathname.includes("/images/"))a.href="#";}catch{}});}
 function wireAccordions(root){root.querySelectorAll(".group\\/row").forEach(row=>{const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(!button||!panel||button.dataset.ffBound)return;button.dataset.ffBound="1";const open=location.hash&&row.id===decodeURIComponent(location.hash.slice(1));row.dataset.open=String(!!open);panel.hidden=!open;button.setAttribute("aria-expanded",String(!!open));button.addEventListener("click",()=>{const next=row.dataset.open!=="true";row.dataset.open=String(next);panel.hidden=!next;button.setAttribute("aria-expanded",String(next));});});}
-function wireTabs(root){root.querySelectorAll('[role="tablist"]').forEach(list=>{if(list.dataset.ffBound)return;list.dataset.ffBound="1";const buttons=[...list.querySelectorAll('[role="tab"]')],panels=[...root.querySelectorAll("[x-show]")].filter(el=>["strike","removed","recoverable"].some(t=>(el.getAttribute("x-show")||"").includes(t)));if(!buttons.length||!panels.length)return;const activate=value=>{buttons.forEach(b=>{const m=(b.getAttribute("x-on:click")||"").match(/tab\s*=\s*'([^']+)'/);b.setAttribute("aria-selected",String(m?m[1]===value:b.textContent.toLowerCase().includes(value)));});panels.forEach(p=>p.hidden=!(p.getAttribute("x-show")||"").includes("'"+value+"'"));};buttons.forEach(b=>{const m=(b.getAttribute("x-on:click")||"").match(/tab\s*=\s*'([^']+)'/);if(m)b.addEventListener("click",()=>activate(m[1]));});const selected=buttons.find(b=>b.getAttribute("aria-selected")==="true"),m=selected&&(selected.getAttribute("x-on:click")||"").match(/tab\s*=\s*'([^']+)'/);activate(m?m[1]:"strike");});}
+function wireTabs(root){
+ root.querySelectorAll('[role="tablist"]').forEach(list=>{
+  if(list.dataset.ffBound)return;
+  const buttons=[...list.querySelectorAll('[role="tab"][data-ff-tab]')];
+  const panels=[...root.querySelectorAll("[data-ff-show]")];
+  if(!buttons.length||!panels.length)return;
+  list.dataset.ffBound="1";
+  const activate=value=>{
+   buttons.forEach(button=>button.setAttribute("aria-selected",String(button.dataset.ffTab===value)));
+   panels.forEach(panel=>{panel.hidden=panel.dataset.ffShow!==value;});
+  };
+  buttons.forEach(button=>button.addEventListener("click",()=>activate(button.dataset.ffTab)));
+  let hashTab="";
+  if(location.hash){try{hashTab=root.querySelector(location.hash)?.dataset.tab||"";}catch{}}
+  const selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
+  activate(hashTab||selected?.dataset.ffTab||buttons[0].dataset.ffTab);
+ });
+}
+function enhanceRuleVisuals(root){
+ const clamp=value=>Math.max(0,Math.min(100,Number(value)||0));
+ const percent=value=>{const match=String(value||"").match(/(\d+(?:\.\d+)?)\s*%/);return match?clamp(match[1]):0;};
+ const configs=[{id:"high-frequency-trading",kind:"hft"},{id:"profit-concentration",kind:"concentration"},{id:"liquidity-abuse",kind:"liquidity"}];
+ configs.forEach(({id,kind})=>{
+  const rule=root.querySelector("#"+id),card=rule?.querySelector("article.v4-inset");
+  if(!card||card.querySelector(".ff-rule-visual"))return;
+  const rows=[...card.querySelectorAll("dl > div")];
+  const rowValues=rows.map(row=>{const cells=[...row.querySelectorAll("dd")];return {label:row.querySelector("dt")?.textContent.trim()||"",value:percent(cells[0]?.textContent)};});
+  const metric=card.querySelector("p")?.textContent||"",allText=card.textContent||"";
+  let current=percent(metric),limit=0;
+  const metricLimit=metric.match(/\/\s*(\d+(?:\.\d+)?)\s*%\s*max/i);
+  const liquidityMatch=allText.match(/(\d+(?:\.\d+)?)\s*%\s*[·•]\s*Max limit\s*(\d+(?:\.\d+)?)\s*%/i);
+  if(metricLimit)limit=Number(metricLimit[1]);
+  if(liquidityMatch){current=Number(liquidityMatch[1]);limit=Number(liquidityMatch[2]);}
+  if(!limit)limit=kind==="concentration"?60:20;
+  const progress=clamp(current/limit*100),first=rowValues[0]?.value??current,second=rowValues[1]?.value??clamp(100-first);
+  const visual=document.createElement("div");
+  visual.className="ff-rule-visual ff-visual-"+kind;
+  visual.setAttribute("role","img");
+  if(kind==="hft"){
+   visual.setAttribute("aria-label","Profit by trade duration: "+first+"% under two minutes, "+second+"% longer trades; maximum "+limit+"%.");
+   visual.innerHTML='<div class="ff-visual-head"><span>Profit by trade duration</span><b>'+current+'% / '+limit+'% max</b></div><div class="ff-visual-track"><span class="ff-segment-a" style="width:'+first+'%"></span><span class="ff-segment-b" style="width:'+second+'%"></span></div><div class="ff-visual-legend"><span><i class="ff-dot-a"></i>Trades under 2 minutes <b>'+first+'%</b></span><span><i class="ff-dot-b"></i>Longer trades <b>'+second+'%</b></span></div><div class="ff-visual-progress"><span>Share of total profit</span><span class="ff-progress-track"><i style="width:'+progress+'%"></i></span><b>'+current+'% / '+limit+'%</b></div>';
+  }else if(kind==="concentration"){
+   visual.setAttribute("aria-label","Profit concentration: "+first+"% from one position, "+second+"% from other positions; maximum "+limit+"%.");
+   visual.innerHTML='<div class="ff-visual-head"><span>Profit by position</span><b>'+current+'% / '+limit+'% max</b></div><div class="ff-visual-track ff-concentration-track"><span class="ff-segment-a" style="width:'+first+'%"></span><span class="ff-segment-b" style="width:'+second+'%"></span><i class="ff-limit-marker" style="inset-inline-start:'+limit+'%"></i></div><div class="ff-visual-legend"><span><i class="ff-dot-a"></i>Top position <b>'+first+'%</b></span><span><i class="ff-dot-b"></i>Other positions <b>'+second+'%</b></span><span><i class="ff-dot-limit"></i>Limit <b>'+limit+'%</b></span></div><div class="ff-visual-progress"><span>Share of total profit</span><span class="ff-progress-track"><i style="width:'+progress+'%"></i></span><b>'+current+'% / '+limit+'%</b></div>';
+  }else{
+   visual.setAttribute("aria-label","Restricted liquidity window from 21:00 to 22:59 UTC. Current profit share "+current+"%, maximum "+limit+"%.");
+   visual.innerHTML='<div class="ff-visual-head"><span>24-hour UTC window</span><b>21:00–22:59 UTC</b></div><div class="ff-visual-timeline"><span class="ff-time-window"></span></div><div class="ff-visual-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="ff-visual-legend"><span><i class="ff-dot-limit"></i>Restricted window</span><span>All instruments</span></div><div class="ff-visual-progress"><span>Share of total profit</span><span class="ff-progress-track"><i style="width:'+progress+'%"></i></span><b>'+current+'% / '+limit+'%</b></div>';
+  }
+  const header=card.querySelector("header");
+  if(header)header.insertAdjacentElement("afterend",visual);else card.prepend(visual);
+ });
+}
 const persistentCacheName="ffmt5-rules-v2";
 const pageTextCache=new Map();
 async function readRuleFile(key,url){
@@ -299,7 +350,7 @@ async function warmLocalRules(){
  };
  await Promise.all([worker(),worker(),worker()]);
 }
-async function load(plan,size,{push=true,hash=""}={}){if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan];size=sizes.includes(Number(size))?Number(size):(sizes.includes(5000)?5000:sizes[0]);const id=++requestId,key=plan+"/"+size,url="./data/"+encodeURIComponent(plan)+"/"+size+".html";rules.setAttribute("aria-busy","true");try{let fragment=cache.get(key);if(!fragment){const html=await readRuleFile(key,new URL(url,location.href).href);const doc=new DOMParser().parseFromString(html,"text/html");localizeFragment(doc.body);doc.body.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(a=>{if(a.name.startsWith("x-")||a.name.startsWith("wire:"))el.removeAttribute(a.name);}));fragment=doc.body;cache.set(key,fragment);}if(id!==requestId)return;const content=document.createDocumentFragment();content.append(fragment.cloneNode(true));rules.replaceChildren(content);current={plan,size};wireAccordions(rules);wireTabs(rules);registerLanguageNodes(rules);applyLanguage();const urlState=new URL(location.href);urlState.searchParams.set("plan",plan);urlState.searchParams.set("size",String(size));if(push)history.pushState({plan,size},"",urlState.pathname+urlState.search+(hash||""));else history.replaceState({plan,size},"",urlState.pathname+urlState.search+(hash||""));if(hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({block:"start",behavior:"auto"}));}catch(error){console.error("FFMT5 rules load failed:",error);if(!rules.children.length)rules.textContent=language==="ar"?"تعذّر تحميل ملف القواعد. تحقق من ملفات البيانات المحلية.":"Unable to load this rules file. Check the local data directory.";}finally{if(id===requestId)rules.setAttribute("aria-busy","false");}}
+async function load(plan,size,{push=true,hash=""}={}){if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan];size=sizes.includes(Number(size))?Number(size):(sizes.includes(5000)?5000:sizes[0]);const id=++requestId,key=plan+"/"+size,url="./data/"+encodeURIComponent(plan)+"/"+size+".html";rules.setAttribute("aria-busy","true");try{let fragment=cache.get(key);if(!fragment){const html=await readRuleFile(key,new URL(url,location.href).href);const doc=new DOMParser().parseFromString(html,"text/html");localizeFragment(doc.body);doc.body.querySelectorAll('[role="tablist"] [role="tab"]').forEach(button=>{const value=(button.getAttribute("x-on:click")||"").split(String.fromCharCode(39))[1];if(value)button.dataset.ffTab=value;});doc.body.querySelectorAll("[x-show]").forEach(panel=>{const expression=panel.getAttribute("x-show")||"";if(expression.includes("tab ===")){const value=expression.split(String.fromCharCode(39))[1];if(value)panel.dataset.ffShow=value;}});doc.body.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(a=>{if(a.name.startsWith("x-")||a.name.startsWith("wire:"))el.removeAttribute(a.name);}));fragment=doc.body;cache.set(key,fragment);}if(id!==requestId)return;const content=document.createDocumentFragment();content.append(fragment.cloneNode(true));rules.replaceChildren(content);current={plan,size};wireAccordions(rules);wireTabs(rules);enhanceRuleVisuals(rules);registerLanguageNodes(rules);applyLanguage();const urlState=new URL(location.href);urlState.searchParams.set("plan",plan);urlState.searchParams.set("size",String(size));if(push)history.pushState({plan,size},"",urlState.pathname+urlState.search+(hash||""));else history.replaceState({plan,size},"",urlState.pathname+urlState.search+(hash||""));if(hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({block:"start",behavior:"auto"}));}catch(error){console.error("FFMT5 rules load failed:",error);if(!rules.children.length)rules.textContent=language==="ar"?"تعذّر تحميل ملف القواعد. تحقق من ملفات البيانات المحلية.":"Unable to load this rules file. Check the local data directory.";}finally{if(id===requestId)rules.setAttribute("aria-busy","false");}}
 
 rules.addEventListener("click",event=>{const link=event.target.closest("a[data-local-plan],a[href]");if(!link)return;if(link.dataset.localPlan){event.preventDefault();load(link.dataset.localPlan,link.dataset.localSize?Number(link.dataset.localSize):current.size,{hash:"#rules"});return;}const href=link.getAttribute("href")||"";if(href.startsWith("#")&&href.length>1&&!link.closest('[role="tablist"]')){const target=rules.querySelector(href);if(target){event.preventDefault();target.scrollIntoView({behavior:"smooth",block:"start"});history.replaceState({...current},"",location.pathname+location.search+href);}}});
 langBtn.addEventListener("click",()=>{language=language==="en"?"ar":"en";localStorage.setItem("ffmt5-language",language);applyLanguage();});
