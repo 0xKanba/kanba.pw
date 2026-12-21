@@ -219,7 +219,8 @@ const dictionary={
 "after that":"بعد ذلك",
 "of profit, one position":"من الأرباح من مركز واحد",
 "of profit, under 2 minutes":"من الأرباح من صفقات أقل من دقيقتين",
-"of profit, 21:00 to 22:59 UTC":"من الأرباح بين 21:00 و22:59 UTC"
+"of profit, 21:00 to 22:59 UTC":"من الأرباح بين 21:00 و22:59 UTC",
+"Rule visualization":"رسم توضيحي للقاعدة","Restricted window 21:00 to 22:59 UTC":"الفترة المقيّدة من 21:00 إلى 22:59 UTC"
 };
 const rules=document.getElementById("rules"),langBtn=document.getElementById("language-toggle"),themeBtn=document.getElementById("theme-toggle");
 const media=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):{matches:false};
@@ -346,6 +347,7 @@ async function load(plan,size,{push=true,hash=""}={}){
   const targetId=hash?(()=>{try{return decodeURIComponent(hash.slice(1));}catch{return hash.slice(1);}})():hashId();
   if(targetId)requestAnimationFrame(()=>revealTarget(document.getElementById(targetId)));
  }catch(error){
+  if(id!==requestId)return;
   console.error("FFMT5 rules load failed:",error);let notice=rules.querySelector(".ff-load-error");
   if(!notice){notice=document.createElement("p");notice.className="ff-load-error";notice.setAttribute("role","alert");rules.prepend(notice);}
   notice.textContent=language==="ar"?"تعذّر تحميل هذه القواعد. تحقق من الاتصال أو أعد المحاولة.":"These rules could not be loaded. Check the connection and try again.";
