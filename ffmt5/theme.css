@@ -5,8 +5,8 @@
  --color-white:#fff;--color-black:#000;
  --color-v4-card-top:#283848;--color-v4-card-mid:#223342;--color-v4-card-bottom:#1D2D3B;
  --color-v4-inset-top:#314657;--color-v4-inset-bottom:#283B4B;--color-v4-input:#354B5D;--color-v4-tip:#2B4051;
- --color-v4-focus:#ffffff80;--color-v4-fg:#fff;--color-v4-fg-2:#fff;--color-v4-muted-2:#D5E0E8;
- --color-v4-muted:#B7C6D1;--color-v4-faint:#91A4B3;--color-v4-menu:#223342;
+ --color-v4-focus:#ffffff80;--color-v4-fg:#fff;--color-v4-fg-2:#fff;--color-v4-muted-2:#fff;
+ --color-v4-muted:#fff;--color-v4-faint:#fff;--color-v4-menu:#223342;
  --color-v4-brand:#55D6BE;--color-v4-on-green:#000;--color-v4-green:#55D6A5;--color-v4-green-muted:#245B50;
  --color-v4-amber:#FFC56B;--color-v4-red:#FF7D86;--color-v4-info:#76D5F5;--color-v4-blue:#91C8FF;
  --color-v4-violet:#C0AEFF;--color-v4-mint:#A7F0D8;
@@ -16,11 +16,11 @@
  color-scheme:light;
  --ff-bg:#E8E1D5;--ff-fg:#000;--ff-border:#00000024;
  --ff-accent:#176B63;--ff-accent-hover:#10574F;--ff-accent-soft:#176B631A;--ff-accent-contrast:#fff;
- --color-white:#000;--color-black:#fff;
+ --color-white:#fff;--color-black:#000;
  --color-v4-card-top:#F3EDE2;--color-v4-card-mid:#EEE7DB;--color-v4-card-bottom:#E4DCCF;
  --color-v4-inset-top:#FAF6EE;--color-v4-inset-bottom:#F0E9DD;--color-v4-input:#E4DCCF;--color-v4-tip:#E9E1D4;
- --color-v4-focus:#00000080;--color-v4-fg:#000;--color-v4-fg-2:#000;--color-v4-muted-2:#252525;
- --color-v4-muted:#414141;--color-v4-faint:#666;--color-v4-menu:#F3EDE2;
+ --color-v4-focus:#00000080;--color-v4-fg:#000;--color-v4-fg-2:#000;--color-v4-muted-2:#000;
+ --color-v4-muted:#000;--color-v4-faint:#000;--color-v4-menu:#F3EDE2;
  --color-v4-brand:#176B63;--color-v4-on-green:#fff;--color-v4-green:#176B63;--color-v4-green-muted:#D4E9DF;
  --color-v4-amber:#8A4D00;--color-v4-red:#B42335;--color-v4-info:#075E83;--color-v4-blue:#174F91;
  --color-v4-violet:#6343A5;--color-v4-mint:#D2EDE2;
