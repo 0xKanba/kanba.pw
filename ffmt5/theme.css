@@ -67,7 +67,7 @@ body{min-height:100vh}
  #rules nav{max-width:100%;overflow-x:auto}
  #rules article{min-width:0}
  #rules h1,#rules h2{overflow-wrap:anywhere}
- #rules .ff-rule-visual{padding:11px;gap:9px}
+
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
