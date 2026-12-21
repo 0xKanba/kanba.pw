@@ -241,7 +241,7 @@ function applyTheme(){
  const labels=ar?{auto:"تلقائي",light:"فاتح",dark:"داكن"}:{auto:"Auto",light:"Light",dark:"Dark"};
  themeBtn.title=(ar?"المظهر: ":"Appearance: ")+labels[theme];themeBtn.setAttribute("aria-label",themeBtn.title);themeBtn.setAttribute("aria-pressed",String(theme!=="auto"));
 }
-const escapeRegExp=value=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\const translationPattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&")).join("|"),"g");");
+const escapeRegExp=value=>value.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
 const translationPattern=new RegExp("(?<![A-Za-z0-9])(?:"+Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(escapeRegExp).join("|")+")(?![A-Za-z0-9])","g");
 const translateText=value=>String(value).replace(translationPattern,match=>dictionary[match]);
 let languageNodes=[],languageAttributes=[];
