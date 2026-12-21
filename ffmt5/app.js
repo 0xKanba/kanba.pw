@@ -275,7 +275,7 @@ function extractBindings(root){
 }
 function wireRuleTooltips(root){
  root.querySelectorAll('ui-tooltip[data-flux-tooltip]').forEach(tooltip=>{
-  const button=tooltip.querySelector('button[data-ff-rule-tooltip-trigger]'),panel=tooltip.querySelector("[data-flux-tooltip-content]");
+  const button=tooltip.querySelector("button"),panel=tooltip.querySelector("[data-flux-tooltip-content]");
   if(!button||!panel)return;
   button.dataset.ffRuleTooltipTrigger="1";
   tooltip.classList.remove("pointer-coarse:hidden");
