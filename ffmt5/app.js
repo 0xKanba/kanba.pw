@@ -294,7 +294,7 @@ function enhanceRuleVisuals(root){
   const metricLimit=metric.match(/\/\s*(\d+(?:\.\d+)?)\s*%\s*max/i);
   const liquidityMatch=allText.match(/(\d+(?:\.\d+)?)\s*%\s*[·•]\s*Max limit\s*(\d+(?:\.\d+)?)\s*%/i);
   if(metricLimit)limit=Number(metricLimit[1]);
-  if(liquidityMatch){current=Number(liquidityMatch[1]);limit=Number(liquidityMatch[2]);}else if(kind==="liquidity"){const values=[...allText.matchAll(/(\\d+(?:\\.\\d+)?)\\s*%/g)].map(match=>Number(match[1]));if(values.length>=2){current=values[0];limit=values[1];}}
+  if(liquidityMatch){current=Number(liquidityMatch[1]);limit=Number(liquidityMatch[2]);}else if(kind==="liquidity"){const values=[...allText.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(match=>Number(match[1]));if(values.length>=2){current=values[0];limit=values[1];}}
   if(!limit)limit=kind==="concentration"?60:20;
   const progress=clamp(current/limit*100),first=rowValues[0]?.value??current,second=rowValues[1]?.value??clamp(100-first);
   const visual=document.createElement("div");
