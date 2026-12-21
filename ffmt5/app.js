@@ -220,7 +220,6 @@ const dictionary={
 "of profit, one position":"من الأرباح من مركز واحد",
 "of profit, under 2 minutes":"من الأرباح من صفقات أقل من دقيقتين",
 "of profit, 21:00 to 22:59 UTC":"من الأرباح بين 21:00 و22:59 UTC",
-"Rule visualization":"رسم توضيحي للقاعدة","Restricted window 21:00 to 22:59 UTC":"الفترة المقيّدة من 21:00 إلى 22:59 UTC"
 };
 const rules=document.getElementById("rules"),langBtn=document.getElementById("language-toggle"),themeBtn=document.getElementById("theme-toggle");
 const media=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):{matches:false};
@@ -295,27 +294,6 @@ function revealTarget(target){
  if(!target)return;const row=target.closest(".group\\/row"),tab=target.dataset.tab||row?.dataset.tab;if(tab&&typeof rules._ffActivateTab==="function")rules._ffActivateTab(tab);if(row){const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(panel){row.dataset.open="true";panel.hidden=false;button?.setAttribute("aria-expanded","true");}}
  requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
 }
-function enhanceRuleVisuals(root){
- const clamp=value=>Math.max(0,Math.min(100,Number(value)||0));
- const percent=value=>{const match=String(value||"").match(/(\d+(?:\.\d+)?)\s*%/);return match?clamp(match[1]):null;};
- [{id:"high-frequency-trading",kind:"hft"},{id:"profit-concentration",kind:"concentration"},{id:"liquidity-abuse",kind:"liquidity"}].forEach(({id,kind})=>{
-  const rule=root.querySelector("#"+id),card=rule?.querySelector("article.v4-inset");if(!card||card.querySelector(".ff-rule-visual"))return;
-  const metricText=card.querySelector("p")?.textContent||"",allText=card.textContent||"",ratio=(metricText+" "+allText).match(/(\d+(?:\.\d+)?)\s*%\s*(?:\/|[·•])\s*(?:(?:max(?:imum)?\s*)?(?:limit\s*)?)?(\d+(?:\.\d+)?)\s*%/i);
-  const current=ratio?clamp(ratio[1]):percent(metricText);if(current===null)return;
-  const limit=ratio?clamp(ratio[2]):(kind==="concentration"?60:20),progress=limit>0?clamp(current/limit*100):0;
-  const visual=document.createElement("section");visual.className="ff-rule-visual ff-visual-"+kind;visual.setAttribute("role","group");visual.setAttribute("aria-label","Rule visualization");
-  const heading=document.createElement("div");heading.className="ff-visual-head";const label=document.createElement("span");label.textContent="Share of total profit";const value=document.createElement("strong");value.textContent=current+"% / "+limit+"%";heading.append(label,value);visual.append(heading);
-  const track=document.createElement("div");track.className="ff-visual-progress-track";track.setAttribute("role","progressbar");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(limit));track.setAttribute("aria-valuenow",String(current));track.setAttribute("aria-label","Share of total profit");
-  const fill=document.createElement("span");fill.style.width=progress+"%";if(current>limit)fill.dataset.state="over";track.append(fill);visual.append(track);
-  if(kind==="liquidity"){
-   const timeline=document.createElement("div");timeline.className="ff-visual-timeline";timeline.setAttribute("role","img");timeline.setAttribute("aria-label","Restricted window 21:00 to 22:59 UTC");
-   const marker=document.createElement("span");marker.className="ff-time-window";timeline.append(marker);const ticks=document.createElement("div");ticks.className="ff-visual-ticks";
-   ["00:00","06:00","12:00","18:00","24:00"].forEach(time=>{const tick=document.createElement("span");tick.textContent=time;ticks.append(tick);});
-   const range=document.createElement("div");range.className="ff-visual-range";range.textContent="21:00–22:59 UTC";visual.append(timeline,ticks,range);
-  }
-  const header=card.querySelector("header");if(header)header.insertAdjacentElement("afterend",visual);else card.prepend(visual);
- });
-}
 async function readRuleFile(key,url){
  if(pageTextCache.has(key))return pageTextCache.get(key);if(inflightReads.has(key))return inflightReads.get(key);
  const task=(async()=>{
@@ -341,7 +319,7 @@ async function load(plan,size,{push=true,hash=""}={}){
   let fragment=cache.get(key);
   if(!fragment){const html=await readRuleFile(key,new URL(url,location.href).href),doc=new DOMParser().parseFromString(html,"text/html");localizeFragment(doc.body);extractBindings(doc.body);fragment=doc.body;remember(cache,key,fragment,MAX_FRAGMENT_CACHE);}
   if(id!==requestId)return;const content=document.createDocumentFragment();content.append(fragment.cloneNode(true));rules.replaceChildren(content);current={plan,size};
-  wireAccordions(rules);wireTabs(rules);enhanceRuleVisuals(rules);registerLanguageNodes(rules);applyLanguage();
+  wireAccordions(rules);wireTabs(rules);registerLanguageNodes(rules);applyLanguage();
   const stateUrl=new URL(location.href);stateUrl.searchParams.set("plan",plan);stateUrl.searchParams.set("size",String(size));const nextUrl=stateUrl.pathname+stateUrl.search+(hash||"");
   if(push)history.pushState({plan,size},"",nextUrl);else history.replaceState({plan,size},"",nextUrl);
   const targetId=hash?(()=>{try{return decodeURIComponent(hash.slice(1));}catch{return hash.slice(1);}})():hashId();
