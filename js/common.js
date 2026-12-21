@@ -40,13 +40,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // === تحميل التذييل من JSON ===
   async function loadFooter() {
     try {
-      // المسار النسبي حسب موقع الصفحة
-      // إذا كانت الصفحة في مجلد فرعي (مثل /funded/) نستخدم ../js/footer.json
-      // وإلا نستخدم /js/footer.json أو js/footer.json
-      const isSubfolder = window.location.pathname.split("/").filter(Boolean).length > 1;
-      const jsonPath = isSubfolder ? "../js/footer.json" : "js/footer.json";
-
-      const res = await fetch(jsonPath);
+      // مسار مطلق ثابت يعمل من الجذر ومن جميع المجلدات الفرعية.
+      const res = await fetch("/js/footer.json");
       if (!res.ok) throw new Error("Failed to load footer.json");
       const data = await res.json();
 
