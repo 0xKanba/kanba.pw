@@ -71,14 +71,14 @@ function stopCamera(hide=true){
 }
 function getOpenableTarget(raw){
  const value=String(raw||"").trim();if(!value)return null;
- if(value.startsWith("mailto:")||value.startsWith("tel:"))return value;
+ if(/^mailto:/i.test(value)||/^tel:/i.test(value))return value;
  if(new RegExp("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").test(value))return "mailto:"+value;
- if(new RegExp("^\\+?[\\d\\s().-]{6,}$").test(value))return "tel:"+value.replace(/[\\s().-]/g,"");
+ if(new RegExp("^\\+?[\\d\\s().-]{6,}$").test(value))return "tel:"+value.replace(/[\s().-]/g,"");
  if(new RegExp("^https?://","i").test(value))return value;
  if(new RegExp("^www\\.","i").test(value))return "https://"+value;
  if(new RegExp("^[a-z0-9.-]+\\.[a-z]{2,}(?::\\d+)?(?:[/?#][^\\s]*)?$","i").test(value))return "https://"+value;
  const match=value.match(/^([a-z][a-z0-9+.-]*):/i);
- if(match){const scheme=match[1].toLowerCase();if(["javascript","data","file","vbscript","blob"].includes(scheme))return null;try{const u=new URL(value);return u.protocol===scheme+":"?value:null}catch{return null}}
+ if(match){const scheme=match[1].toLowerCase();if(["javascript","data","file","vbscript","blob"].includes(scheme))return null;return value}
  return null;
 }
 function updateOpenButton(){const b=$("open-decoded");if(!b)return;const target=getOpenableTarget(state.decoded);b.disabled=!target;b.dataset.target=target||"";}
