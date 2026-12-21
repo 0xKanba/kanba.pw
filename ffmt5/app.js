@@ -274,30 +274,35 @@ function extractBindings(root){
  root.querySelectorAll("*").forEach(el=>Array.from(el.attributes).forEach(attribute=>{if(attribute.name.startsWith("x-")||attribute.name.startsWith("wire:"))el.removeAttribute(attribute.name);}));
 }
 function wireRuleTooltips(root){
- root.querySelectorAll('ui-tooltip[data-flux-tooltip]').forEach((tooltip,index)=>{
+ root.querySelectorAll('ui-tooltip[data-flux-tooltip]').forEach(tooltip=>{
   const button=tooltip.querySelector('button[aria-label^="Rules:"]'),panel=tooltip.querySelector("[data-flux-tooltip-content]");
-  if(!button||!panel||button.dataset.ffTooltipBound)return;
-  button.dataset.ffTooltipBound="1";tooltip.classList.remove("pointer-coarse:hidden");
+  if(!button||!panel)return;
+  tooltip.classList.remove("pointer-coarse:hidden");
   const duplicate=tooltip.parentElement?.querySelector('span[aria-label^="Rules:"]');if(duplicate)duplicate.hidden=true;
   panel.removeAttribute("popover");panel.hidden=true;panel.setAttribute("role","tooltip");
   panel.style.position="fixed";panel.style.zIndex="1000";panel.style.width="min(280px, calc(100vw - 32px))";panel.style.maxHeight="min(70vh, 420px)";panel.style.overflowY="auto";panel.style.pointerEvents="auto";
-  const id="ff-solo-rules-note-"+index+"-"+Math.random().toString(36).slice(2,7);panel.id=id;button.setAttribute("aria-controls",id);button.setAttribute("aria-expanded","false");
-  const close=()=>{panel.hidden=true;button.setAttribute("aria-expanded","false");};
-  const place=()=>{
-   const rect=button.getBoundingClientRect(),gap=8,edge=16;
-   panel.hidden=false;panel.style.left="0px";panel.style.top="0px";
-   const box=panel.getBoundingClientRect(),width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
-   let left=Math.max(edge,Math.min(rect.left,width-box.width-edge)),top=rect.bottom+gap;
-   if(top+box.height>height-edge)top=rect.top-box.height-gap;
-   top=Math.max(edge,Math.min(top,height-box.height-edge));
-   panel.style.left=left+"px";panel.style.top=top+"px";
-  };
-  button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(!panel.hidden){close();return;}place();button.setAttribute("aria-expanded","true");});
-  document.addEventListener("click",event=>{if(!tooltip.contains(event.target))close();});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){close();button.focus();}});
-  window.addEventListener("resize",()=>{if(!panel.hidden)place();},{passive:true});
-  window.addEventListener("scroll",()=>{if(!panel.hidden)place();},{capture:true,passive:true});
+  if(!panel.id)panel.id="ff-solo-rules-note";button.setAttribute("aria-controls",panel.id);button.setAttribute("aria-expanded","false");
  });
+ if(root.dataset.ffRuleTooltipBound)return;root.dataset.ffRuleTooltipBound="1";
+ const close=tooltip=>{const panel=tooltip.querySelector("[data-flux-tooltip-content]"),button=tooltip.querySelector('button[aria-label^="Rules:"]');if(panel)panel.hidden=true;if(button)button.setAttribute("aria-expanded","false");tooltip.removeAttribute("data-ff-tooltip-open");};
+ const place=tooltip=>{
+  const button=tooltip.querySelector('button[aria-label^="Rules:"]'),panel=tooltip.querySelector("[data-flux-tooltip-content]");if(!button||!panel)return;
+  const rect=button.getBoundingClientRect(),gap=8,edge=16,width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+  panel.hidden=false;panel.style.left="0px";panel.style.top="0px";
+  const box=panel.getBoundingClientRect();let left=Math.max(edge,Math.min(rect.left,width-box.width-edge)),top=rect.bottom+gap;
+  if(top+box.height>height-edge)top=rect.top-box.height-gap;
+  top=Math.max(edge,Math.min(top,height-box.height-edge));panel.style.left=left+"px";panel.style.top=top+"px";
+ };
+ root.addEventListener("click",event=>{
+  const button=event.target.closest?.('ui-tooltip[data-flux-tooltip] button[aria-label^="Rules:"]');if(!button||!root.contains(button))return;
+  event.preventDefault();event.stopPropagation();const tooltip=button.closest("ui-tooltip"),panel=tooltip.querySelector("[data-flux-tooltip-content]");
+  if(!panel.hidden){close(tooltip);return;}
+  root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(close);place(tooltip);tooltip.setAttribute("data-ff-tooltip-open","");button.setAttribute("aria-expanded","true");
+ });
+ document.addEventListener("click",event=>{root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(tooltip=>{if(!tooltip.contains(event.target))close(tooltip);});});
+ document.addEventListener("keydown",event=>{if(event.key!=="Escape")return;root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(tooltip=>{close(tooltip);tooltip.querySelector('button[aria-label^="Rules:"]')?.focus();});});
+ const reposition=()=>root.querySelectorAll('ui-tooltip[data-ff-tooltip-open]').forEach(place);
+ window.addEventListener("resize",reposition,{passive:true});window.addEventListener("scroll",reposition,{capture:true,passive:true});
 }
 function wireAccordions(root){
  root.querySelectorAll(".group\\/row").forEach(row=>{
