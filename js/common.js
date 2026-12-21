@@ -1,4 +1,13 @@
 function initKanbaCommon() {
+  // Shared FFMT5-inspired palette across the site.
+  if (!document.querySelector('link[data-site-theme]')) {
+    const themeLink = document.createElement("link");
+    themeLink.rel = "stylesheet";
+    themeLink.href = "/css/site-theme.css";
+    themeLink.dataset.siteTheme = "true";
+    document.head.appendChild(themeLink);
+  }
+
   // === CSS ===
   const style = document.createElement("style");
   style.textContent = `
