@@ -44,7 +44,61 @@ zone.addEventListener("drop",e=>chooseFile(e.dataTransfer.files&&e.dataTransfer.
 $("clear-file").addEventListener("click",()=>{fileInput.value="";state.picked=null;$("picked-file").hidden=true;$("read-qr").disabled=true;$("read-result").hidden=true;say("read-message","")});
 function loadImage(url){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url})}
 async function fileCanvas(file){let url;if(/\.svg$/i.test(file.name)||file.type==="image/svg+xml"){const text=await file.text();if(!/<svg[\s>]/i.test(text))throw Error(t("svgInvalid"));if(/<script|javascript:|<foreignObject/i.test(text))throw Error(t("svgUnsafe"));url=URL.createObjectURL(new Blob([text.replace(/<\?xml[^>]*\?>/i,"")],{type:"image/svg+xml"}))}else url=URL.createObjectURL(file);try{const im=await loadImage(url),scale=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale)),c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);return c}finally{URL.revokeObjectURL(url)}}
-function decodeCanvas(canvas){if(!window.ZXing)throw Error(t("libScan"));const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]);function attempt(c){for(const bin of [ZXing.HybridBinarizer,ZXing.GlobalHistogramBinarizer]){try{const source=new ZXing.HTMLCanvasElementLuminanceSource(c),reader=new ZXing.MultiFormatReader();reader.setHints(hints);return reader.decode(new ZXing.BinaryBitmap(new bin(source))).getText()}catch(e){}}return""}let result=attempt(canvas);if(result)return result;const sizes=[Math.min(canvas.width,canvas.height),Math.min(900,Math.max(canvas.width,canvas.height)),560,360];for(const raw of sizes){const size=Math.max(160,Math.round(raw));if(size>canvas.width&&size>canvas.height)continue;const step=Math.max(80,Math.round(size*.45));for(let y=0;y<canvas.height;y+=step)for(let x=0;x<canvas.width;x+=step){const w=Math.min(size,canvas.width-x),h=Math.min(size,canvas.height-y);if(w<120||h<120)continue;const crop=document.createElement("canvas");crop.width=size;crop.height=size;const ctx=crop.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);ctx.drawImage(canvas,x,y,w,h,0,0,size,size);result=attempt(crop);if(result)return result}}return""}
+function decodeCanvas(canvas){
+if(!window.ZXing)throw Error(t("libScan"));
+const hints=new Map();
+hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]);
+function attempt(c){
+for(const bin of [ZXing.HybridBinarizer,ZXing.GlobalHistogramBinarizer]){
+try{
+const source=new ZXing.HTMLCanvasElementLuminanceSource(c),reader=new ZXing.MultiFormatReader();
+reader.setHints(hints);
+return reader.decode(new ZXing.BinaryBitmap(new bin(source))).getText();
+}catch(e){}
+}
+return "";
+}
+function invertCanvas(source){
+const inverted=document.createElement("canvas");
+inverted.width=source.width;inverted.height=source.height;
+const ctx=inverted.getContext("2d",{willReadFrequently:true});
+ctx.drawImage(source,0,0);
+const image=ctx.getImageData(0,0,inverted.width,inverted.height);
+for(let i=0;i<image.data.length;i+=4){
+const alpha=image.data[i+3]/255;
+if(alpha===0)continue;
+image.data[i]=255-image.data[i];
+image.data[i+1]=255-image.data[i+1];
+image.data[i+2]=255-image.data[i+2];
+}
+ctx.putImageData(image,0,0);
+return inverted;
+}
+const inverted=invertCanvas(canvas);
+let result=attempt(canvas)||attempt(inverted);
+if(result)return result;
+const sizes=[Math.min(canvas.width,canvas.height),Math.min(900,Math.max(canvas.width,canvas.height)),560,360];
+for(const raw of sizes){
+const size=Math.max(160,Math.round(raw));
+if(size>canvas.width&&size>canvas.height)continue;
+const step=Math.max(80,Math.round(size*.45));
+for(let y=0;y<canvas.height;y+=step)for(let x=0;x<canvas.width;x+=step){
+const w=Math.min(size,canvas.width-x),h=Math.min(size,canvas.height-y);
+if(w<120||h<120)continue;
+for(const source of [canvas,inverted]){
+const crop=document.createElement("canvas");
+crop.width=size;crop.height=size;
+const ctx=crop.getContext("2d",{willReadFrequently:true});
+ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);
+ctx.drawImage(source,x,y,w,h,0,0,size,size);
+result=attempt(crop);
+if(result)return result;
+}
+}
+}
+return "";
+}
 $("read-qr").addEventListener("click",async()=>{if(!state.picked||state.busy)return;state.busy=true;$("read-qr").disabled=true;setStatus("scanning");say("read-message","");try{const c=await fileCanvas(state.picked),value=decodeCanvas(c);if(!value)throw Error(t("notFound"));state.decoded=value;$("decoded-text").value=value;try{localStorage.setItem("kanba.scan",value)}catch{}$("copy-decoded").disabled=false;$("download-text").disabled=false;$("read-result").hidden=false;setStatus("scanned");notify("scanSuccess");scrollTo($("read-result"))}catch(e){say("read-message",e.message||t("scanFailed"));setStatus("notScanned")}finally{state.busy=false;$("read-qr").disabled=!state.picked}});
 $("copy-decoded").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.decoded);notify("copied")}catch{notify("copyFailed")}});
 $("download-text").addEventListener("click",()=>{if(state.decoded)downloadBlob(new Blob([state.decoded],{type:"text/plain;charset=utf-8"}),t("txtName"))});
