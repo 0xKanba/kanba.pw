@@ -10,6 +10,8 @@
   var fmt = "png";
   var grid = null;
   var pngUrl = "";
+  var originalCanvas = null;
+  var inverted = false;
   var KEY = "kanba.write";
 
   function arm(href, name) {
@@ -94,23 +96,51 @@
       var canvas = box.querySelector("canvas");
       var img = box.querySelector("img");
       if (canvas) {
-        try { pngUrl = canvas.toDataURL("image/png"); } catch (e) {}
-        grid = measure(canvas);
+        originalCanvas = document.createElement("canvas");
+        originalCanvas.width = canvas.width;
+        originalCanvas.height = canvas.height;
+        originalCanvas.getContext("2d").drawImage(canvas, 0, 0);
+        grid = measure(originalCanvas);
+        paintQR();
       }
       if ((!pngUrl || pngUrl.length < 32) && img) pngUrl = img.src;
+      if (img && pngUrl) img.src = pngUrl;
       if (img) img.style.cssText = "display:block;width:100%;height:auto;";
       if (canvas) canvas.style.display = "none";
       say("");
       refreshLink();
     }, 40);
   }
+  function paintQR() {
+    var canvas = box.querySelector("canvas");
+    if (!canvas || !originalCanvas) return;
+    canvas.width = originalCanvas.width;
+    canvas.height = originalCanvas.height;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(originalCanvas, 0, 0);
+    if (inverted) {
+      var image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      for (var i = 0; i < image.data.length; i += 4) {
+        image.data[i] = 255 - image.data[i];
+        image.data[i + 1] = 255 - image.data[i + 1];
+        image.data[i + 2] = 255 - image.data[i + 2];
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+    pngUrl = canvas.toDataURL("image/png");
+    var img = box.querySelector("img");
+    if (img) img.src = pngUrl;
+    box.classList.toggle("inverted", inverted);
+    refreshLink();
+  }
+
   function svg() {
     if (!grid) return "";
     var n = grid.n, pad = 4, size = n + 8;
     var rects = grid.cells.map(function (p) {
       return '<rect x="' + (p[0] + pad) + '" y="' + (p[1] + pad) + '" width="1" height="1"/>';
     }).join("");
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '"><rect width="100%" height="100%" fill="#fff"/><g fill="#111">' + rects + "</g></svg>";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '"><rect width="100%" height="100%" fill="' + (inverted ? "#000" : "#fff") + '"/><g fill="' + (inverted ? "#fff" : "#111") + '">' + rects + "</g></svg>";
   }
   input.value = localStorage.getItem(KEY) || "";
   count.textContent = input.value.length ? input.value.length + " / 2000" : "";
@@ -119,7 +149,7 @@
     count.textContent = input.value.length ? input.value.length + " / 2000" : "";
   };
   document.getElementById("w-clear").onclick = function () {
-    input.value = ""; localStorage.removeItem(KEY); count.textContent = ""; stage.classList.remove("show"); box.innerHTML = ""; pngUrl = ""; grid = null; arm("", "qr.png"); say("");
+    input.value = ""; localStorage.removeItem(KEY); count.textContent = ""; stage.classList.remove("show"); box.innerHTML = ""; pngUrl = ""; grid = null; originalCanvas = null; inverted = false; box.classList.remove("inverted"); document.getElementById("w-invert").classList.remove("on"); arm("", "qr.png"); say("");
   };
   go.onclick = function () {
     var text = input.value.trim();
@@ -142,6 +172,12 @@
   document.getElementById("w-close").onclick = function () { stage.classList.remove("show"); };
   document.getElementById("w-png").onclick = function () { fmt = "png"; this.classList.add("on"); document.getElementById("w-svg").classList.remove("on"); refreshLink(); };
   document.getElementById("w-svg").onclick = function () { fmt = "svg"; this.classList.add("on"); document.getElementById("w-png").classList.remove("on"); refreshLink(); };
+  document.getElementById("w-invert").onclick = function () {
+    if (!originalCanvas) return;
+    inverted = !inverted;
+    this.classList.toggle("on", inverted);
+    paintQR();
+  };
   document.getElementById("w-save").onclick = function (e) {
     if (!this.getAttribute("href")) { e.preventDefault(); say("Create a code first."); }
   };
