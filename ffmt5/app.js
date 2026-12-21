@@ -219,143 +219,142 @@ const dictionary={
 "after that":"بعد ذلك",
 "of profit, one position":"من الأرباح من مركز واحد",
 "of profit, under 2 minutes":"من الأرباح من صفقات أقل من دقيقتين",
-"of profit, 21:00 to 22:59 UTC":"من الأرباح بين 21:00 و22:59 UTC"
+"of profit, 21:00 to 22:59 UTC":"من الأرباح بين 21:00 و22:59 UTC",
 };
 const rules=document.getElementById("rules"),langBtn=document.getElementById("language-toggle"),themeBtn=document.getElementById("theme-toggle");
-const cache=new Map(),media=matchMedia("(prefers-color-scheme: dark)");
-let language=localStorage.getItem("ffmt5-language")||"en",theme=localStorage.getItem("ffmt5-theme")||"auto",current={plan:"two-step-solo-fx",size:5000},requestId=0;
+const media=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):{matches:false};
+const cache=new Map(),pageTextCache=new Map(),inflightReads=new Map();
+const MAX_FRAGMENT_CACHE=4,MAX_TEXT_CACHE=8,persistentCacheName="ffmt5-rules-v4";
+const safeStorage={get(key,fallback){try{return localStorage.getItem(key)||fallback;}catch{return fallback;}},set(key,value){try{localStorage.setItem(key,value);}catch{}}};
+let language=safeStorage.get("ffmt5-language","en"),theme=safeStorage.get("ffmt5-theme","auto");
+if(!["en","ar"].includes(language))language="en";
+if(!["auto","light","dark"].includes(theme))theme="auto";
+let current={plan:"two-step-solo-fx",size:5000},requestId=0;
+function remember(map,key,value,max){map.delete(key);map.set(key,value);while(map.size>max)map.delete(map.keys().next().value);return value;}
+function hashId(){if(!location.hash)return "";try{return decodeURIComponent(location.hash.slice(1));}catch{return location.hash.slice(1);}}
+function resolvedTheme(){return theme==="auto"?(media.matches?"dark":"light"):theme;}
 function applyTheme(){
- const resolved=theme==="auto"?(media.matches?"dark":"light"):theme;
- const root=document.documentElement;
- root.dataset.theme=resolved;
- root.style.colorScheme=resolved;
- const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=resolved==="light"?"#ffffff":"#000000";
- themeBtn.textContent=theme==="auto"?"◐":theme==="dark"?"☾":"☀";
- themeBtn.title="Appearance: "+theme;
- themeBtn.setAttribute("aria-label",themeBtn.title);
+ const resolved=resolvedTheme(),root=document.documentElement;root.dataset.theme=resolved;root.style.colorScheme=resolved;
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=resolved==="light"?"#E8E1D5":"#283848";
+ const next=resolved==="dark"?"light":"dark",ar=language==="ar";
+ themeBtn.textContent=resolved==="dark"?"☾":"☀";
+ themeBtn.title=ar?(next==="dark"?"التبديل إلى المظهر الداكن":"التبديل إلى المظهر الفاتح"):(next==="dark"?"Switch to dark appearance":"Switch to light appearance");
+ themeBtn.setAttribute("aria-label",themeBtn.title);themeBtn.setAttribute("aria-pressed",String(theme!=="auto"));
 }
-const translationPattern=new RegExp(Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
-let languageNodes=[];
+const escapeRegExp=value=>value.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
+const translationPattern=new RegExp("(?<![A-Za-z0-9])(?:"+Object.keys(dictionary).sort((a,b)=>b.length-a.length).map(escapeRegExp).join("|")+")(?![A-Za-z0-9])","g");
+const translateText=value=>String(value).replace(translationPattern,match=>dictionary[match]);
+let languageNodes=[],languageAttributes=[];
 function registerLanguageNodes(root){
- languageNodes=[];
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- while(walker.nextNode()){
-  const node=walker.currentNode;
-  if(node.parentElement.closest("script,style,svg,code,pre,.site-tools"))continue;
-  const english=node.nodeValue;
-  if(!english.trim())continue;
-  const arabic=english.replace(translationPattern,match=>dictionary[match]);
-  languageNodes.push({node,english,arabic});
- }
+ languageNodes=[];languageAttributes=[];const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){const node=walker.currentNode,parent=node.parentElement;if(!parent||parent.closest("script,style,svg,code,pre,.site-tools"))continue;const english=node.nodeValue;if(english.trim())languageNodes.push({node,english,arabic:translateText(english)});}
+ root.querySelectorAll("*").forEach(el=>{if(el.closest("script,style,svg,code,pre,.site-tools"))return;["aria-label","title","placeholder","alt"].forEach(name=>{const english=el.getAttribute(name);if(english&&english.trim())languageAttributes.push({el,name,english,arabic:translateText(english)});});});
 }
 function applyLanguage(){
- const ar=language==="ar";
- document.documentElement.lang=language;
- document.documentElement.dir=ar?"rtl":"ltr";
+ const ar=language==="ar";document.documentElement.lang=language;document.documentElement.dir=ar?"rtl":"ltr";rules.lang=language;rules.dir=ar?"rtl":"ltr";
  document.title=ar?"FFMT5 | قواعد وأهداف التداول":"FFMT5 | Trading Rules & Objectives";
- const description=document.querySelector('meta[name="description"]');
- if(description)description.content=ar?"دليل تفاعلي لقواعد التداول وأهداف الحسابات وحدود التراجع في Finotive Funding.":"Explore Finotive Funding trading rules, challenge objectives, drawdown limits and funded account conditions.";
- for(const item of languageNodes)item.node.nodeValue=ar?item.arabic:item.english;
- langBtn.textContent=ar?"EN":"عربي";
- langBtn.setAttribute("aria-label",ar?"Switch to English":"التبديل إلى العربية");
+ const description=document.querySelector('meta[name="description"]');if(description)description.content=ar?"دليل تفاعلي لقواعد التداول وأهداف الحسابات وحدود التراجع في Finotive Funding.":"Explore Finotive Funding trading rules, challenge objectives, drawdown limits and funded account conditions.";
+ languageNodes.forEach(item=>{if(item.node.isConnected)item.node.nodeValue=ar?item.arabic:item.english;});
+ languageAttributes.forEach(item=>{if(item.el.isConnected)item.el.setAttribute(item.name,ar?item.arabic:item.english);});
+ langBtn.textContent=ar?"EN":"عربي";langBtn.title=ar?"التبديل إلى الإنجليزية":"Switch to Arabic";langBtn.setAttribute("aria-label",langBtn.title);applyTheme();
 }
-function localizeFragment(root){root.querySelectorAll("svg use[href]").forEach(el=>{const h=el.getAttribute("href");if(h&&h.includes("icons.svg"))el.setAttribute("href","./assets/icons.svg"+h.slice(h.indexOf("#")));});root.querySelectorAll("a[href]").forEach(a=>{const raw=a.getAttribute("href");if(!raw)return;try{const u=new URL(raw,location.href);if(u.pathname.endsWith("/rules")||u.pathname==="/rules"){a.dataset.localPlan=u.searchParams.get("plan")||"";a.dataset.localSize=u.searchParams.get("size")||"";a.href="#";a.removeAttribute("wire:navigate.preserve-scroll");}else if(u.hostname==="finotivefunding.com"&&u.pathname.includes("/images/"))a.href="#";}catch{}});}
-function wireAccordions(root){root.querySelectorAll(".group\\/row").forEach(row=>{const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(!button||!panel||button.dataset.ffBound)return;button.dataset.ffBound="1";const open=location.hash&&row.id===decodeURIComponent(location.hash.slice(1));row.dataset.open=String(!!open);panel.hidden=!open;button.setAttribute("aria-expanded",String(!!open));button.addEventListener("click",()=>{const next=row.dataset.open!=="true";row.dataset.open=String(next);panel.hidden=!next;button.setAttribute("aria-expanded",String(next));});});}
+function localizeFragment(root){
+ root.querySelectorAll("svg use[href]").forEach(el=>{const href=el.getAttribute("href");if(href&&href.includes("icons.svg"))el.setAttribute("href","./assets/icons.svg"+href.slice(href.indexOf("#")));});
+ root.querySelectorAll("a[href]").forEach(a=>{const raw=a.getAttribute("href");if(!raw)return;try{const url=new URL(raw,location.href);if(url.pathname.endsWith("/rules")||url.pathname==="/rules"){a.dataset.localPlan=url.searchParams.get("plan")||"";a.dataset.localSize=url.searchParams.get("size")||"";a.href="#";a.removeAttribute("wire:navigate.preserve-scroll");}else if(url.hostname==="finotivefunding.com"&&url.pathname.includes("/images/"))a.href="#";}catch{}});
+}
+function extractBindings(root){
+ root.querySelectorAll('[role="tablist"]').forEach(list=>{
+  let owner=list.parentElement;
+  while(owner&&root.contains(owner)&&!(/\btab\s*:/.test(owner.getAttribute("x-data")||"")))owner=owner.parentElement;
+  if(owner)owner.dataset.ffTabScope="1";
+  list.querySelectorAll('[role="tab"]').forEach(button=>{const expression=button.getAttribute("x-on:click")||"",match=expression.match(/tab\s*=\s*['"]([^'"]+)['"]/);if(match)button.dataset.ffTab=match[1];});
+ });
+ root.querySelectorAll("[x-show]").forEach(panel=>{const expression=panel.getAttribute("x-show")||"",match=expression.match(/tab\s*===?\s*['"]([^'"]+)['"]/);if(match)panel.dataset.ffShow=match[1];});
+ root.querySelectorAll("*").forEach(el=>Array.from(el.attributes).forEach(attribute=>{if(attribute.name.startsWith("x-")||attribute.name.startsWith("wire:"))el.removeAttribute(attribute.name);}));
+}
+function wireAccordions(root){
+ root.querySelectorAll(".group\\/row").forEach(row=>{
+  const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(!button||!panel||button.dataset.ffBound)return;
+  button.dataset.ffBound="1";button.setAttribute("type","button");const target=hashId()?document.getElementById(hashId()):null,open=row.id===hashId()||!!(target&&row.contains(target));row.dataset.open=String(open);panel.hidden=!open;button.setAttribute("aria-expanded",String(open));
+  button.addEventListener("click",()=>{const next=row.dataset.open!=="true";row.dataset.open=String(next);panel.hidden=!next;button.setAttribute("aria-expanded",String(next));});
+ });
+}
 function wireTabs(root){
  root.querySelectorAll('[role="tablist"]').forEach(list=>{
-  if(list.dataset.ffBound)return;
-  const buttons=[...list.querySelectorAll('[role="tab"][data-ff-tab]')];
-  const panels=[...root.querySelectorAll("[data-ff-show]")];
-  if(!buttons.length||!panels.length)return;
-  list.dataset.ffBound="1";
+  const scope=list.closest("[data-ff-tab-scope]")||root;
+  const buttons=Array.from(list.querySelectorAll('[role="tab"][data-ff-tab]')),panels=Array.from(scope.querySelectorAll("[data-ff-show]"));if(!buttons.length||!panels.length)return;
+  const panelFor=value=>panels.find(panel=>panel.dataset.ffShow===value&&panel.tagName!=="SPAN");
   const activate=value=>{
-   buttons.forEach(button=>button.setAttribute("aria-selected",String(button.dataset.ffTab===value)));
-   panels.forEach(panel=>{panel.hidden=panel.dataset.ffShow!==value;});
+   buttons.forEach(button=>{const selected=button.dataset.ffTab===value;button.setAttribute("aria-selected",String(selected));button.tabIndex=selected?0:-1;const panel=panelFor(button.dataset.ffTab);if(panel){if(!panel.id)panel.id="ff-panel-"+button.dataset.ffTab;button.setAttribute("aria-controls",panel.id);}});
+   panels.forEach(panel=>{const visible=panel.dataset.ffShow===value;panel.hidden=!visible;panel.setAttribute("aria-hidden",String(!visible));if(panel===panelFor(value)){panel.setAttribute("role","tabpanel");const button=buttons.find(item=>item.dataset.ffTab===value);if(button){if(!button.id)button.id="ff-tab-"+value;panel.setAttribute("aria-labelledby",button.id);}}});
+   scope._ffActivateTab=activate;if(scope===root)root._ffActivateTab=activate;
   };
-  buttons.forEach(button=>button.addEventListener("click",()=>activate(button.dataset.ffTab)));
-  let hashTab="";
-  if(location.hash){try{hashTab=root.querySelector(location.hash)?.dataset.tab||"";}catch{}}
-  const selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
-  activate(hashTab||selected?.dataset.ffTab||buttons[0].dataset.ffTab);
+  const target=hashId()?document.getElementById(hashId()):null,requested=target&&root.contains(target)?(target.dataset.tab||target.closest(".group\\/row")?.dataset.tab||""):"",selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
+  activate(buttons.some(button=>button.dataset.ffTab===requested)?requested:(selected?.dataset.ffTab||buttons[0].dataset.ffTab));
+  buttons.forEach((button,index)=>{
+   button.addEventListener("click",()=>activate(button.dataset.ffTab));
+   button.addEventListener("keydown",event=>{const rtl=getComputedStyle(list).direction==="rtl";let next=index;if(event.key==="Home")next=0;else if(event.key==="End")next=buttons.length-1;else if(event.key==="ArrowRight")next=(index+(rtl?-1:1)+buttons.length)%buttons.length;else if(event.key==="ArrowLeft")next=(index+(rtl?1:-1)+buttons.length)%buttons.length;else return;event.preventDefault();buttons[next].focus();activate(buttons[next].dataset.ffTab);});
+  });
  });
 }
-function enhanceRuleVisuals(root){
- const clamp=value=>Math.max(0,Math.min(100,Number(value)||0));
- const percent=value=>{const match=String(value||"").match(/(\d+(?:\.\d+)?)\s*%/);return match?clamp(match[1]):0;};
- const configs=[{id:"high-frequency-trading",kind:"hft"},{id:"profit-concentration",kind:"concentration"},{id:"liquidity-abuse",kind:"liquidity"}];
- configs.forEach(({id,kind})=>{
-  const rule=root.querySelector("#"+id),card=rule?.querySelector("article.v4-inset");
-  if(!card||card.querySelector(".ff-rule-visual"))return;
-  const rows=[...card.querySelectorAll("dl > div")];
-  const rowValues=rows.map(row=>{const cells=[...row.querySelectorAll("dd")];return {label:row.querySelector("dt")?.textContent.trim()||"",value:percent(cells[0]?.textContent)};});
-  const metric=card.querySelector("p")?.textContent||"",allText=card.textContent||"";
-  let current=percent(metric),limit=0;
-  const metricLimit=metric.match(/\/\s*(\d+(?:\.\d+)?)\s*%\s*max/i);
-  const liquidityMatch=allText.match(/(\d+(?:\.\d+)?)\s*%\s*[·•]\s*Max limit\s*(\d+(?:\.\d+)?)\s*%/i);
-  if(metricLimit)limit=Number(metricLimit[1]);
-  if(liquidityMatch){current=Number(liquidityMatch[1]);limit=Number(liquidityMatch[2]);}else if(kind==="liquidity"){const values=[...allText.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(match=>Number(match[1]));if(values.length>=2){current=values[0];limit=values[1];}}
-  if(!limit)limit=kind==="concentration"?60:20;
-  const progress=clamp(current/limit*100),first=rowValues[0]?.value??current,second=rowValues[1]?.value??clamp(100-first);
-  const visual=document.createElement("div");
-  visual.className="ff-rule-visual ff-visual-"+kind;
-  visual.setAttribute("role","img");
-  if(kind==="hft"){
-   visual.setAttribute("aria-label","Profit by trade duration: "+first+"% under two minutes, "+second+"% longer trades; maximum "+limit+"%.");
-   visual.innerHTML='<div class="ff-visual-head"><span>Profit by trade duration</span><b>'+current+'% / '+limit+'% max</b></div><div class="ff-visual-track"><span class="ff-segment-a" style="width:'+first+'%"></span><span class="ff-segment-b" style="width:'+second+'%"></span></div><div class="ff-visual-legend"><span><i class="ff-dot-a"></i>Trades under 2 minutes <b>'+first+'%</b></span><span><i class="ff-dot-b"></i>Longer trades <b>'+second+'%</b></span></div><div class="ff-visual-progress"><span>Share of total profit</span><span class="ff-progress-track"><i style="width:'+progress+'%"></i></span><b>'+current+'% / '+limit+'%</b></div>';
-  }else if(kind==="concentration"){
-   visual.setAttribute("aria-label","Profit concentration: "+first+"% from one position, "+second+"% from other positions; maximum "+limit+"%.");
-   visual.innerHTML='<div class="ff-visual-head"><span>Profit by position</span><b>'+current+'% / '+limit+'% max</b></div><div class="ff-visual-track ff-concentration-track"><span class="ff-segment-a" style="width:'+first+'%"></span><span class="ff-segment-b" style="width:'+second+'%"></span><i class="ff-limit-marker" style="inset-inline-start:'+limit+'%"></i></div><div class="ff-visual-legend"><span><i class="ff-dot-a"></i>Top position <b>'+first+'%</b></span><span><i class="ff-dot-b"></i>Other positions <b>'+second+'%</b></span><span><i class="ff-dot-limit"></i>Limit <b>'+limit+'%</b></span></div><div class="ff-visual-progress"><span>Share of total profit</span><span class="ff-progress-track"><i style="width:'+progress+'%"></i></span><b>'+current+'% / '+limit+'%</b></div>';
-  }else{
-   visual.setAttribute("aria-label","Restricted liquidity window from 21:00 to 22:59 UTC. Current profit share "+current+"%, maximum "+limit+"%.");
-   visual.innerHTML='<div class="ff-visual-head"><span>24-hour UTC window</span><b>21:00–22:59 UTC</b></div><div class="ff-visual-timeline"><span class="ff-time-window"></span></div><div class="ff-visual-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="ff-visual-legend"><span><i class="ff-dot-limit"></i>Restricted window</span><span>All instruments</span></div><div class="ff-visual-progress"><span>Share of total profit</span><span class="ff-progress-track"><i style="width:'+progress+'%"></i></span><b>'+current+'% / '+limit+'%</b></div>';
-  }
-  const header=card.querySelector("header");
-  if(header)header.insertAdjacentElement("afterend",visual);else card.prepend(visual);
- });
+function revealTarget(target){
+ if(!target)return;
+ const tab=target.dataset.tab||target.closest(".group\\/row")?.dataset.tab;
+ if(tab){const scope=target.closest("[data-ff-tab-scope]");if(scope&&typeof scope._ffActivateTab==="function")scope._ffActivateTab(tab);else if(typeof rules._ffActivateTab==="function")rules._ffActivateTab(tab);}
+ let row=target.closest(".group\\/row");
+ while(row){const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(panel){row.dataset.open="true";panel.hidden=false;button?.setAttribute("aria-expanded","true");}row=row.parentElement?.closest(".group\\/row")||null;}
+ requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
 }
-const persistentCacheName="ffmt5-rules-v2";
-const pageTextCache=new Map();
 async function readRuleFile(key,url){
- if(pageTextCache.has(key))return pageTextCache.get(key);
- let textValue=null;
- if("caches" in window){
-  try{
-   const store=await caches.open(persistentCacheName);
-   const saved=await store.match(url);
-   if(saved)textValue=await saved.text();
-  }catch(error){console.warn("FFMT5 local cache read:",error);}
- }
- if(textValue===null){
-  const response=await fetch(url,{cache:"force-cache"});
-  if(!response.ok)throw Error("HTTP "+response.status);
-  textValue=await response.text();
-  if("caches" in window){
-   try{const store=await caches.open(persistentCacheName);await store.put(url,new Response(textValue,{headers:{"Content-Type":"text/html; charset=utf-8"}}));}catch(error){console.warn("FFMT5 local cache write:",error);}
+ if(pageTextCache.has(key))return pageTextCache.get(key);if(inflightReads.has(key))return inflightReads.get(key);
+ const task=(async()=>{
+  let textValue=null;
+  if("caches" in window){try{const store=await caches.open(persistentCacheName),saved=await store.match(url);if(saved)textValue=await saved.text();}catch(error){console.warn("FFMT5 cache read:",error);}}
+  if(textValue===null){
+   const response=await fetch(url,{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);textValue=await response.text();
+   if("caches" in window){try{const store=await caches.open(persistentCacheName);await store.put(url,new Response(textValue,{headers:{"Content-Type":"text/html; charset=utf-8"}}));}catch(error){console.warn("FFMT5 cache write:",error);}}
   }
- }
- pageTextCache.set(key,textValue);
- return textValue;
+  remember(pageTextCache,key,textValue,MAX_TEXT_CACHE);return textValue;
+ })();
+ inflightReads.set(key,task);try{return await task;}finally{inflightReads.delete(key);}
 }
-async function warmLocalRules(){
- const jobs=[];
- for(const [plan,sizes] of Object.entries(sizesByPlan))for(const size of sizes)jobs.push({key:plan+"/"+size,url:new URL("./data/"+encodeURIComponent(plan)+"/"+size+".html",location.href).href});
- let cursor=0;
- const worker=async()=>{
-  while(cursor<jobs.length){
-   const job=jobs[cursor++];
-   if(pageTextCache.has(job.key))continue;
-   try{await readRuleFile(job.key,job.url);}catch(error){console.warn("FFMT5 preload skipped:",job.key,error);}
-  }
- };
- await Promise.all([worker(),worker(),worker()]);
+async function warmLocalRules(plan){
+ if(navigator.connection?.saveData||!sizesByPlan[plan])return;
+ const sizes=sizesByPlan[plan],index=sizes.indexOf(current.size),neighbors=[sizes[index-1],sizes[index+1]].filter(Boolean);
+ await Promise.all(neighbors.map(size=>{const key=plan+"/"+size,url=new URL("./data/"+encodeURIComponent(plan)+"/"+size+".html",location.href).href;return readRuleFile(key,url).catch(error=>console.warn("FFMT5 preload skipped:",key,error));}));
 }
-async function load(plan,size,{push=true,hash=""}={}){if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan];size=sizes.includes(Number(size))?Number(size):(sizes.includes(5000)?5000:sizes[0]);const id=++requestId,key=plan+"/"+size,url="./data/"+encodeURIComponent(plan)+"/"+size+".html";rules.setAttribute("aria-busy","true");try{let fragment=cache.get(key);if(!fragment){const html=await readRuleFile(key,new URL(url,location.href).href);const doc=new DOMParser().parseFromString(html,"text/html");localizeFragment(doc.body);doc.body.querySelectorAll('[role="tablist"] [role="tab"]').forEach(button=>{const value=(button.getAttribute("x-on:click")||"").split(String.fromCharCode(39))[1];if(value)button.dataset.ffTab=value;});doc.body.querySelectorAll("[x-show]").forEach(panel=>{const expression=panel.getAttribute("x-show")||"";if(expression.includes("tab ===")){const value=expression.split(String.fromCharCode(39))[1];if(value)panel.dataset.ffShow=value;}});doc.body.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(a=>{if(a.name.startsWith("x-")||a.name.startsWith("wire:"))el.removeAttribute(a.name);}));fragment=doc.body;cache.set(key,fragment);}if(id!==requestId)return;const content=document.createDocumentFragment();content.append(fragment.cloneNode(true));rules.replaceChildren(content);current={plan,size};wireAccordions(rules);wireTabs(rules);enhanceRuleVisuals(rules);registerLanguageNodes(rules);applyLanguage();const urlState=new URL(location.href);urlState.searchParams.set("plan",plan);urlState.searchParams.set("size",String(size));if(push)history.pushState({plan,size},"",urlState.pathname+urlState.search+(hash||""));else history.replaceState({plan,size},"",urlState.pathname+urlState.search+(hash||""));if(hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({block:"start",behavior:"auto"}));}catch(error){console.error("FFMT5 rules load failed:",error);if(!rules.children.length)rules.textContent=language==="ar"?"تعذّر تحميل ملف القواعد. تحقق من ملفات البيانات المحلية.":"Unable to load this rules file. Check the local data directory.";}finally{if(id===requestId)rules.setAttribute("aria-busy","false");}}
-
-rules.addEventListener("click",event=>{const link=event.target.closest("a[data-local-plan],a[href]");if(!link)return;if(link.dataset.localPlan){event.preventDefault();load(link.dataset.localPlan,link.dataset.localSize?Number(link.dataset.localSize):current.size,{hash:"#rules"});return;}const href=link.getAttribute("href")||"";if(href.startsWith("#")&&href.length>1&&!link.closest('[role="tablist"]')){const target=rules.querySelector(href);if(target){event.preventDefault();target.scrollIntoView({behavior:"smooth",block:"start"});history.replaceState({...current},"",location.pathname+location.search+href);}}});
-langBtn.addEventListener("click",()=>{language=language==="en"?"ar":"en";localStorage.setItem("ffmt5-language",language);applyLanguage();});
-themeBtn.addEventListener("click",()=>{theme=theme==="auto"?"light":theme==="light"?"dark":"auto";localStorage.setItem("ffmt5-theme",theme);applyTheme();});
-media.addEventListener?.("change",()=>{if(theme==="auto")applyTheme();});
-window.addEventListener("popstate",()=>{const u=new URL(location.href);load(u.searchParams.get("plan")||"two-step-solo-fx",Number(u.searchParams.get("size"))||5000,{push:false,hash:u.hash});});
-applyTheme();applyLanguage();const initial=new URL(location.href);load(initial.searchParams.get("plan")||"two-step-solo-fx",Number(initial.searchParams.get("size"))||5000,{push:false,hash:initial.hash});if("requestIdleCallback" in window)requestIdleCallback(()=>warmLocalRules(),{timeout:2500});else setTimeout(()=>warmLocalRules(),1200);
+async function load(plan,size,{push=true,hash=""}={}){
+ if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan],numericSize=Number(size);size=sizes.includes(numericSize)?numericSize:(sizes.includes(5000)?5000:sizes[0]);
+ const id=++requestId,key=plan+"/"+size,url="./data/"+encodeURIComponent(plan)+"/"+size+".html";rules.setAttribute("aria-busy","true");rules.querySelector(".ff-load-error")?.remove();
+ try{
+  let fragment=cache.get(key);
+  if(!fragment){const html=await readRuleFile(key,new URL(url,location.href).href),doc=new DOMParser().parseFromString(html,"text/html");localizeFragment(doc.body);extractBindings(doc.body);fragment=doc.body;remember(cache,key,fragment,MAX_FRAGMENT_CACHE);}
+  if(id!==requestId)return;const content=document.createDocumentFragment();content.append(fragment.cloneNode(true));rules.replaceChildren(content);current={plan,size};
+  wireAccordions(rules);wireTabs(rules);registerLanguageNodes(rules);applyLanguage();
+  const stateUrl=new URL(location.href);stateUrl.searchParams.set("plan",plan);stateUrl.searchParams.set("size",String(size));const nextUrl=stateUrl.pathname+stateUrl.search+(hash||"");
+  if(push)history.pushState({plan,size},"",nextUrl);else history.replaceState({plan,size},"",nextUrl);
+  const targetId=hash?(()=>{try{return decodeURIComponent(hash.slice(1));}catch{return hash.slice(1);}})():hashId();
+  if(targetId)requestAnimationFrame(()=>revealTarget(document.getElementById(targetId)));
+ }catch(error){
+  if(id!==requestId)return;
+  console.error("FFMT5 rules load failed:",error);let notice=rules.querySelector(".ff-load-error");
+  if(!notice){notice=document.createElement("p");notice.className="ff-load-error";notice.setAttribute("role","alert");rules.prepend(notice);}
+  notice.textContent=language==="ar"?"تعذّر تحميل هذه القواعد. تحقق من الاتصال أو أعد المحاولة.":"These rules could not be loaded. Check the connection and try again.";
+ }finally{if(id===requestId)rules.setAttribute("aria-busy","false");}
+}
+rules.addEventListener("click",event=>{
+ const link=event.target.closest("a[data-local-plan],a[href]");if(!link)return;
+ if(link.dataset.localPlan){event.preventDefault();load(link.dataset.localPlan,link.dataset.localSize?Number(link.dataset.localSize):current.size,{hash:"#rules"});return;}
+ const href=link.getAttribute("href")||"";
+ if(href.startsWith("#")&&href.length>1){const id=(()=>{try{return decodeURIComponent(href.slice(1));}catch{return href.slice(1);}})(),target=document.getElementById(id);if(target&&rules.contains(target)){event.preventDefault();history.replaceState({...current},"",location.pathname+location.search+"#"+encodeURIComponent(id));revealTarget(target);}}
+});
+langBtn.addEventListener("click",()=>{language=language==="en"?"ar":"en";safeStorage.set("ffmt5-language",language);applyLanguage();});
+themeBtn.addEventListener("click",()=>{theme=resolvedTheme()==="dark"?"light":"dark";safeStorage.set("ffmt5-theme",theme);applyTheme();});
+if(media.addEventListener)media.addEventListener("change",()=>{if(theme==="auto")applyTheme();});else if(media.addListener)media.addListener(()=>{if(theme==="auto")applyTheme();});
+window.addEventListener("popstate",()=>{const url=new URL(location.href);load(url.searchParams.get("plan")||"two-step-solo-fx",Number(url.searchParams.get("size"))||5000,{push:false,hash:url.hash});});
+applyTheme();applyLanguage();const initial=new URL(location.href);
+load(initial.searchParams.get("plan")||"two-step-solo-fx",Number(initial.searchParams.get("size"))||5000,{push:false,hash:initial.hash});
+if("caches" in window)caches.delete("ffmt5-rules-v3").catch(()=>{});
+const scheduleWarm=()=>warmLocalRules(current.plan);
+if("requestIdleCallback" in window)requestIdleCallback(scheduleWarm,{timeout:1800});else setTimeout(scheduleWarm,900);
 })();
