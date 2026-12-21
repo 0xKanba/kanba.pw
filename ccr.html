@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+<script>(function(){try{var p=localStorage.getItem("kanba-theme");if(!["auto","dark","light"].includes(p)){var old=localStorage.getItem("theme"),ff=localStorage.getItem("ffmt5-theme");p=["dark","light"].includes(old)?old:(["dark","light","auto"].includes(ff)?ff:"auto")}var d=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.theme=d;document.documentElement.style.colorScheme=d;localStorage.setItem("kanba-theme",p);localStorage.setItem("theme",d);localStorage.setItem("ffmt5-theme",p)}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Compound Calculator</title>
     <meta
@@ -13,7 +14,6 @@
       property="og:description"
       content="Compound calculator — calculate whatever you want."
     />
-    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -21,11 +21,14 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/ccr.css" />
-<link rel="stylesheet" href="/css/site-pages.css?v=3" />
-    <link rel="icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kan.svg" type="image/svg+xml" />
-    <meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="theme-color" content="#1B2936">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="stylesheet" href="/css/site-ui.css?v=1">
 </head>
   <body>
     <!-- Theme Toggle Button -->
@@ -291,7 +294,7 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/common.js"></script>
+    <script src="/js/common.js?v=38"></script>
     <script src="/js/ccr.js"></script>
   </body>
 </html>

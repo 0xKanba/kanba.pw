@@ -2,9 +2,10 @@
 <html lang="ar">
 <head>
   <meta charset="UTF-8">
+<script>(function(){try{var p=localStorage.getItem("kanba-theme");if(!["auto","dark","light"].includes(p)){var old=localStorage.getItem("theme"),ff=localStorage.getItem("ffmt5-theme");p=["dark","light"].includes(old)?old:(["dark","light","auto"].includes(ff)?ff:"auto")}var d=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.theme=d;document.documentElement.style.colorScheme=d;localStorage.setItem("kanba-theme",p);localStorage.setItem("theme",d);localStorage.setItem("ffmt5-theme",p)}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>معرض صورة</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📸</text></svg>">
+  <text y=%22.9em%22 font-size=%2290%22>📸</text></svg>">
   <style>
     * {
       margin: 0;
@@ -75,9 +76,14 @@
       object-fit: cover; /* ملء الشاشة بالكامل (مع قص الحواف) */
     }
   </style>
-  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+  
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="theme-color" content="#1B2936">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="stylesheet" href="/css/site-ui.css?v=1">
 </head>
 <body>
 
@@ -141,6 +147,6 @@
     feed.insertBefore(fragment, document.getElementById("footer"));
   </script>
 
-  <script src="/js/common.js"></script>
+  <script src="/js/common.js?v=38"></script>
 </body>
 </html>

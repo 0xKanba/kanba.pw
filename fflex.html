@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="auto"><meta name="description" content="دليل تفاعلي لقواعد Finotive Futures Flex Challenge">
+<meta charset="utf-8">
+<script>(function(){try{var p=localStorage.getItem("kanba-theme");if(!["auto","dark","light"].includes(p)){var old=localStorage.getItem("theme"),ff=localStorage.getItem("ffmt5-theme");p=["dark","light"].includes(old)?old:(["dark","light","auto"].includes(ff)?ff:"auto")}var d=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.theme=d;document.documentElement.style.colorScheme=d;localStorage.setItem("kanba-theme",p);localStorage.setItem("theme",d);localStorage.setItem("ffmt5-theme",p)}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}})();</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="دليل تفاعلي لقواعد Finotive Futures Flex Challenge">
 <title>Finotive Flex Challenge | الدليل التفاعلي</title>
 <style>
 :root{color-scheme:light dark;--bg:#f4f7fb;--surface:#fff;--surface2:#edf2f8;--text:#172337;--muted:#58677d;--line:#d9e1ec;--accent:#087fba;--accent2:#0b9b88;--warn:#a65b00;--danger:#bd3445;--good:#087c5b;--shadow:0 12px 34px #14233a12;--radius:18px}
@@ -14,9 +15,14 @@
 @media(max-width:560px){.wrap{padding:12px}.hero{padding:23px 18px}.section{padding:17px}.grid2,.grid3{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr 1fr}.metric{padding:12px}.metric b{font-size:1.15rem}}
 @media print{.toc,.hero-actions,.selector,.no-print{display:none!important}body{background:#fff;color:#111}.wrap{max-width:none;padding:0}.hero,.section,.metric{box-shadow:none;break-inside:avoid;background:#fff;color:#111}.layout{display:block}.section{border:1px solid #ccc}.muted,.tile p,.small{color:#444}}
 </style>
-  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+  
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="theme-color" content="#1B2936">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="stylesheet" href="/css/site-ui.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -105,4 +111,5 @@ function calcCycle(){const a=accounts[+document.getElementById('cycleSize').valu
 const checks=[...document.querySelectorAll('#payoutChecklist input')];function updateChecks(){const n=checks.filter(c=>c.checked).length;document.getElementById('checkProgress').style.width=(n/checks.length*100)+'%';document.getElementById('checkCount').textContent=`${n} من ${checks.length} مكتملة`};checks.forEach(c=>c.addEventListener('change',updateChecks));updateChecks();
 document.getElementById('topTheme').addEventListener('click',()=>{const root=document.documentElement;const current=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');root.dataset.theme=current==='dark'?'light':'dark';});
 </script>
+<script src="/js/common.js?v=38" defer></script>
 </body></html>

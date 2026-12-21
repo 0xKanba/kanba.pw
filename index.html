@@ -2,22 +2,14 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
+<script>(function(){try{var p=localStorage.getItem("kanba-theme");if(!["auto","dark","light"].includes(p)){var old=localStorage.getItem("theme"),ff=localStorage.getItem("ffmt5-theme");p=["dark","light"].includes(old)?old:(["dark","light","auto"].includes(ff)?ff:"auto")}var d=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.dataset.theme=d;document.documentElement.style.colorScheme=d;localStorage.setItem("kanba-theme",p);localStorage.setItem("theme",d);localStorage.setItem("ffmt5-theme",p)}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}})();</script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Kan₿a</title>
   <meta name="description" content="DM me, let's connect.">
   <meta property="og:title" content="Kanba Trader">
   <meta property="og:description" content="DM me, let's connect.">
-  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="/css/kanba.css">
-<link rel="stylesheet" href="/css/site-pages.css?v=3">
-<link rel="icon" type="image/svg+xml" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/favicon/favicon.svg">
-<link rel="icon" type="image/png" sizes="96x96" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/favicon/favicon-96x96.png">
-<link rel="icon" type="image/x-icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/favicon/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/favicon/apple-touch-icon.png">
-
-<meta name="theme-color" content="#000000">
-  
-  <!-- Structured Data -->
+<!-- Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -27,9 +19,14 @@
     "image": "https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png"
   }
   </script>
-  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+  
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="theme-color" content="#1B2936">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
+<link rel="stylesheet" href="/css/site-ui.css?v=1">
 </head>
 <body>
 
@@ -144,7 +141,7 @@ if ("serviceWorker" in navigator) {
 }
   </script>
   
-<script src="/js/common.js"></script>
+<script src="/js/common.js?v=38"></script>
 <script src="/js/kanba.js"></script>
   <script>
 const preloadImages = [

@@ -1,0 +1,60 @@
+:root{
+  --site-bg:#1B2936;--site-surface:#223342;--site-card:#283848;--site-inset:#314657;--site-input:#354B5D;
+  --site-fg:#fff;--site-muted:#fff;--site-border:#ffffff24;--site-glass:#223342e8;
+}
+:root[data-theme="light"]{
+  --site-bg:#E8E1D5;--site-surface:#F3EDE2;--site-card:#EEE7DB;--site-inset:#FAF6EE;--site-input:#E4DCCF;
+  --site-fg:#000;--site-muted:#000;--site-border:#00000024;--site-glass:#F3EDE2e8;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+html,body{min-height:100%;background-color:var(--site-bg)}
+html[data-theme] body{
+  --bg-dark:var(--site-bg);--bg-panel:var(--site-surface);--bg-input:var(--site-input);
+  --text:var(--site-fg);--text-dim:var(--site-fg);--border-light:var(--site-border);
+  --bg:var(--site-bg);--fg:var(--site-fg);--dim:var(--site-fg);--line:var(--site-border);
+  --glass:var(--site-glass);--hover:var(--site-card);--surface:var(--site-surface);--surface2:var(--site-card);
+  --ff-bg:var(--site-bg);--ff-fg:var(--site-fg);--ff-border:var(--site-border);
+  background-color:var(--site-bg)!important;color:var(--site-fg)!important;
+}
+html[data-theme] body,html[data-theme] body .footer,html[data-theme] .kanba-footer{
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease;
+}
+html[data-theme="dark"] body{color-scheme:dark}
+html[data-theme="light"] body{color-scheme:light}
+.kanba-theme-control{
+  position:fixed;z-index:1200;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;
+  border:1px solid var(--site-border);border-radius:999px;background:var(--site-surface);color:var(--site-fg);
+  box-shadow:0 5px 18px #00000018;font:700 12px/1 system-ui,sans-serif;letter-spacing:.01em;
+  cursor:pointer;touch-action:manipulation;user-select:none;transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.kanba-theme-control:hover{border-color:var(--site-blue,#0ea5e9);transform:translateY(-1px)}
+.kanba-theme-control:active{transform:scale(.97)}
+.kanba-theme-control:focus-visible{outline:2px solid var(--site-blue,#0ea5e9);outline-offset:3px}
+.site-tools .kanba-theme-control.in-toolbar{position:relative;inset:auto;min-height:40px}
+#themeToggle,#theme,#theme-toggle,#topTheme,.theme-toggle-btn,.theme-button{display:none!important}
+.kanba-footer-host{display:block;width:100%;position:relative;z-index:1;margin-top:auto;flex:0 0 auto}
+.kanba-footer{
+  width:100%;padding:19px 0 max(22px,env(safe-area-inset-bottom));direction:ltr;
+  color:var(--site-fg);background:var(--site-surface);background:color-mix(in srgb,var(--site-surface) 94%,transparent);
+  border-top:1px solid var(--site-border);backdrop-filter:blur(14px) saturate(125%);-webkit-backdrop-filter:blur(14px) saturate(125%);
+}
+.kanba-footer-content{width:min(900px,100%);margin:0 auto;padding:0 16px}
+.kanba-footer-tabs{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 13px;margin:0 auto 13px}
+.kanba-footer-link{position:relative;padding:5px 7px;color:var(--site-fg);font-size:.76rem;font-weight:700;text-decoration:none;white-space:nowrap;opacity:.88;transition:color .16s ease,opacity .16s ease}
+.kanba-footer-link::after{content:"";position:absolute;left:7px;right:7px;bottom:1px;height:2px;border-radius:2px;background:var(--primary,var(--ff-accent,#ff8800));transform:scaleX(0);transform-origin:center;transition:transform .18s ease}
+.kanba-footer-link:hover,.kanba-footer-link.active{opacity:1;color:var(--primary,var(--ff-accent,#ff8800))}
+.kanba-footer-link.active::after,.kanba-footer-link:hover::after{transform:scaleX(1)}
+.kanba-footer-copy{text-align:center;color:var(--site-fg);font-size:.69rem;font-weight:650;opacity:.82}
+.kanba-footer-welcome{text-align:center;margin-top:9px;color:var(--primary,var(--ff-accent,#ff8800));font-size:.78rem;font-weight:800;letter-spacing:.08em}
+@media(max-width:560px){
+ .kanba-theme-control{top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:36px;padding:0 11px;font-size:11px}
+ .site-tools .kanba-theme-control.in-toolbar{min-height:37px}
+ .kanba-footer{padding-top:16px}
+ .kanba-footer-tabs{gap:5px 7px}
+ .kanba-footer-link{font-size:.72rem;padding:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
