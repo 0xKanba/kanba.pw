@@ -19,7 +19,7 @@ const dictionary={
 "Stage Two":"المرحلة الثانية",
 "The same window covers every instrument, Asian indices included.":"النافذة نفسها تشمل جميع الأدوات، بما فيها مؤشرات الأسواق الآسيوية.",
 "$1,000,000 open at once":"إجمالي مراكز مفتوحة بقيمة مليون دولار في الوقت نفسه.",
-"High Frequency Trading":"التداول عالي التردد","Profit by trade duration":"الأرباح حسب مدة الصفقة","Top position":"المركز الأعلى ربحًا","Other positions":"بقية المراكز","24-hour UTC window":"نافذة 24 ساعة بتوقيت UTC","Restricted window":"الفترة المقيّدة","Share of total profit":"حصة الأرباح من الإجمالي","Under 2 minutes":"أقل من دقيقتين","2 minutes or more":"دقيقتان فأكثر",
+"High Frequency Trading":"التداول عالي التردد","Profit by trade duration":"الأرباح حسب مدة الصفقة","Profit by position":"الأرباح حسب المركز","Top position":"المركز الأعلى ربحًا","Other positions":"بقية المراكز","24-hour UTC window":"نافذة 24 ساعة بتوقيت UTC","Restricted window":"الفترة المقيّدة","Share of total profit":"حصة الأرباح من الإجمالي","Under 2 minutes":"أقل من دقيقتين","2 minutes or more":"دقيقتان فأكثر",
 "Liquidity Abuse":"إساءة استخدام السيولة",
 "Profit Concentration":"تركّز الأرباح",
 "Weekend Holding":"الاحتفاظ خلال عطلة نهاية الأسبوع",
@@ -294,7 +294,7 @@ function enhanceRuleVisuals(root){
   const metricLimit=metric.match(/\/\s*(\d+(?:\.\d+)?)\s*%\s*max/i);
   const liquidityMatch=allText.match(/(\d+(?:\.\d+)?)\s*%\s*[·•]\s*Max limit\s*(\d+(?:\.\d+)?)\s*%/i);
   if(metricLimit)limit=Number(metricLimit[1]);
-  if(liquidityMatch){current=Number(liquidityMatch[1]);limit=Number(liquidityMatch[2]);}
+  if(liquidityMatch){current=Number(liquidityMatch[1]);limit=Number(liquidityMatch[2]);}else if(kind==="liquidity"){const values=[...allText.matchAll(/(\\d+(?:\\.\\d+)?)\\s*%/g)].map(match=>Number(match[1]));if(values.length>=2){current=values[0];limit=values[1];}}
   if(!limit)limit=kind==="concentration"?60:20;
   const progress=clamp(current/limit*100),first=rowValues[0]?.value??current,second=rowValues[1]?.value??clamp(100-first);
   const visual=document.createElement("div");
