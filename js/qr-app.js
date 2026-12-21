@@ -93,8 +93,13 @@ async function startCamera(deviceId=null,initial=false){
    state.cameraDevices=devices.filter(d=>d.kind==="videoinput");
    const activeId=cameraVideo.srcObject?.getVideoTracks?.()[0]?.getSettings?.().deviceId;
    const activeIndex=state.cameraDevices.findIndex(d=>d.deviceId===activeId);
-   if(activeIndex>=0)state.cameraDeviceIndex=activeIndex;
-   else state.cameraDeviceIndex=chooseCameraIndex(state.cameraDevices,true);
+   const backIndex=state.cameraDevices.findIndex(d=>/back|rear|environment|world/i.test(d.label||""));
+   state.cameraDeviceIndex=backIndex>=0?backIndex:(activeIndex>=0?activeIndex:chooseCameraIndex(state.cameraDevices,true));
+   if(backIndex>=0&&activeIndex>=0&&backIndex!==activeIndex){
+    const backId=state.cameraDevices[backIndex].deviceId;
+    stopCamera(false);
+    await startCamera(backId,false);
+   }
    if(state.cameraDevices.length>1)cameraSwitch.hidden=false;
   }catch{}
  }
