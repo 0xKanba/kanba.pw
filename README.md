@@ -131,6 +131,7 @@
 
 
 
+
 <!-- TREE START -->
 
 # 📂 repo tree
@@ -148,7 +149,8 @@
 ├── css
 │   ├── ccr.css
 │   ├── kanba.css
-│   └── qr.css
+│   ├── qr.css
+│   └── site-ui.css
 ├── ff.html
 ├── fflex.html
 ├── ffmt5
@@ -223,23 +225,6 @@
 │   ├── index.html
 │   ├── style.css
 │   └── theme.css
-├── funded
-│   ├── data
-│   │   ├── firms
-│   │   │   ├── blueguardian
-│   │   │   │   └── forex
-│   │   │   │       └── instant-starter.json
-│   │   │   └── finotivefunding
-│   │   │       └── forex
-│   │   │           ├── 2step-challenge.json
-│   │   │           ├── 2step-pro.json
-│   │   │           ├── common-rules.json
-│   │   │           ├── instant-lite.json
-│   │   │           └── instant-standard.json
-│   │   └── registry.json
-│   ├── index.html
-│   ├── script.js
-│   └── style.css
 ├── images
 │   ├── 0xKanba.png
 │   ├── 0xbtc.png
@@ -259,6 +244,7 @@
 │   ├── footer.json
 │   ├── kanba.js
 │   ├── nav.js
+│   ├── qr-app.js
 │   ├── scan.js
 │   └── write.js
 ├── md
@@ -278,11 +264,13 @@
 │   └── styles.css
 ├── qr.html
 ├── r.html
+├── robots.txt
+├── sitemap.xml
 ├── sw.js
 ├── tree.txt
 ├── v.html
 └── videos.html
 
-26 directories, 120 files
+19 directories, 114 files
 ```
 <!-- TREE END -->
