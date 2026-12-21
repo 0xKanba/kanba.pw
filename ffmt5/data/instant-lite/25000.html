@@ -1,0 +1,997 @@
+                <div
+    class="flex flex-col gap-4"
+    x-data="{
+        owners: JSON.parse('{\u0022notional-volume\u0022:\u0022challenge-one-step\u0022,\u0022floating-drawdown\u0022:\u0022challenge-one-step\u0022,\u0022high-frequency-trading\u0022:\u0022challenge-one-step\u0022,\u0022liquidity-abuse\u0022:\u0022challenge-one-step\u0022,\u0022weekend-holding\u0022:\u0022instant-standard\u0022,\u0022profit-concentration\u0022:\u0022instant-standard\u0022}'),
+        init() {
+            const slug = window.location.hash.slice(1);
+
+            if (slug && ! document.getElementById(slug) && this.owners[slug]) {
+                window.location.replace(`?plan=${this.owners[slug]}#${slug}`);
+            }
+        },
+    }"
+>
+    <div class="grid gap-4 lg:grid-cols-3" role="radiogroup" aria-label="Plan">
+            
+        <section class="relative flex flex-col gap-3.5 rounded-v4-xl p-4 sm:max-lg:flex-row sm:max-lg:items-center sm:max-lg:justify-between v4-raised">
+            <a href="https://finotivefunding.com/rules?plan=challenge-one-step#rules" wire:navigate.preserve-scroll role="radio" aria-checked="false" class="v4-focus flex items-center gap-2.5 self-start rounded-v4-sm after:absolute after:inset-0 after:rounded-v4-xl sm:max-lg:self-center">
+                <span class="flex size-4.5 shrink-0 items-center justify-center rounded-full border border-white/26 bg-white/3">
+                                    </span>
+                <span class="text-base font-semibold text-v4-fg">Challenge</span>
+            </a>
+
+            <p class="hidden min-h-10 text-sm/5 text-v4-muted lg:block">A streamlined evaluation with clear profit targets and defined risk rules.</p>
+
+            <nav class="v4-well relative gap-0.5 p-0.75 sm:max-lg:w-1/2 grid grid-cols-2 rounded-2xl" aria-label="Challenge type">
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=challenge-one-step#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >One Step</a>
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=challenge-two-step#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >Two Step</a>
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=two-step-solo-fx#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >Solo FX</a>
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=one-step-solo-fx#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >1-Step Solo</a>
+                            </nav>
+        </section>
+            
+        <section class="relative flex flex-col gap-3.5 rounded-v4-xl p-4 sm:max-lg:flex-row sm:max-lg:items-center sm:max-lg:justify-between v4-raised-brand">
+            <a href="https://finotivefunding.com/rules?plan=instant-standard#rules" wire:navigate.preserve-scroll role="radio" aria-checked="true" class="v4-focus flex items-center gap-2.5 self-start rounded-v4-sm after:absolute after:inset-0 after:rounded-v4-xl sm:max-lg:self-center">
+                <span class="flex size-4.5 shrink-0 items-center justify-center rounded-full border border-v4-brand bg-v4-brand/15">
+                                            <span class="size-2.5 rounded-full bg-v4-brand"></span>
+                                    </span>
+                <span class="text-base font-semibold text-v4-fg">Instant Funding</span>
+            </a>
+
+            <p class="hidden min-h-10 text-sm/5 text-v4-muted lg:block">Skip the evaluation and get your profits within hours of opening an account.</p>
+
+            <nav class="v4-well relative gap-0.5 p-0.75 sm:max-lg:w-1/2 grid grid-cols-2 rounded-2xl" aria-label="Instant Funding type">
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=instant-standard#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >Standard</a>
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=instant-lite#rules"
+                        wire:navigate.preserve-scroll
+                         aria-current="page"                         class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-v4-brand bg-v4-brand font-semibold text-v4-on-green"
+                    >Lite</a>
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=instant-standard-solo-fx#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >Standard Solo</a>
+                            </nav>
+        </section>
+            
+        <section class="relative flex flex-col gap-3.5 rounded-v4-xl p-4 sm:max-lg:flex-row sm:max-lg:items-center sm:max-lg:justify-between v4-raised">
+            <a href="https://finotivefunding.com/rules?plan=pro-one-step#rules" wire:navigate.preserve-scroll role="radio" aria-checked="false" class="v4-focus flex items-center gap-2.5 self-start rounded-v4-sm after:absolute after:inset-0 after:rounded-v4-xl sm:max-lg:self-center">
+                <span class="flex size-4.5 shrink-0 items-center justify-center rounded-full border border-white/26 bg-white/3">
+                                    </span>
+                <span class="text-base font-semibold text-v4-fg">Pro</span>
+            </a>
+
+            <p class="hidden min-h-10 text-sm/5 text-v4-muted lg:block">Pass our classic challenge and get a monthly salary on top for trading with consistency.</p>
+
+            <nav class="v4-well relative gap-0.5 p-0.75 sm:max-lg:w-1/2 flex h-10 items-center rounded-full" aria-label="Pro type">
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=pro-one-step#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >One Step</a>
+                                    <a
+                        href="https://finotivefunding.com/rules?plan=pro-two-step#rules"
+                        wire:navigate.preserve-scroll
+                                                class="v4-focus-inset flex h-8 min-w-0 flex-1 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors duration-200 border-transparent font-medium text-v4-muted v4-hover:text-v4-fg"
+                    >Two Step</a>
+                            </nav>
+        </section>
+    </div>
+
+    <section class="v4-raised flex flex-col gap-4 rounded-v4-xl p-4">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div class="flex flex-col gap-1">
+            <h2 class="flex flex-wrap items-center gap-2.5 text-xl font-semibold tracking-tight text-v4-fg">
+                Instant Lite objectives
+                            </h2>
+            <p class="text-sm text-v4-muted">Funded from day one: no challenge and no profit target. Tighter limits than Standard.</p>
+        </div>
+
+                    <div class="flex flex-col gap-1.5">
+                <span class="text-xs text-v4-muted">Show amounts for</span>
+                <nav class="v4-well grid grid-cols-4 gap-0.5 rounded-v4-2xl p-0.75 sm:flex sm:rounded-full" aria-label="Account size">
+                                            <a
+                            href="https://finotivefunding.com/rules?plan=instant-lite&amp;size=2500#rules"
+                            wire:navigate.preserve-scroll
+                                                        class="v4-focus-inset flex h-7 items-center justify-center rounded-full border px-4 text-sm font-medium tabular-nums transition-colors duration-200 border-transparent text-v4-muted v4-hover:text-v4-fg"
+                        >$2.5K</a>
+                                            <a
+                            href="https://finotivefunding.com/rules?plan=instant-lite&amp;size=5000#rules"
+                            wire:navigate.preserve-scroll
+                                                        class="v4-focus-inset flex h-7 items-center justify-center rounded-full border px-4 text-sm font-medium tabular-nums transition-colors duration-200 border-transparent text-v4-muted v4-hover:text-v4-fg"
+                        >$5K</a>
+                                            <a
+                            href="https://finotivefunding.com/rules?plan=instant-lite&amp;size=10000#rules"
+                            wire:navigate.preserve-scroll
+                                                        class="v4-focus-inset flex h-7 items-center justify-center rounded-full border px-4 text-sm font-medium tabular-nums transition-colors duration-200 border-transparent text-v4-muted v4-hover:text-v4-fg"
+                        >$10K</a>
+                                            <a
+                            href="https://finotivefunding.com/rules?plan=instant-lite&amp;size=25000#rules"
+                            wire:navigate.preserve-scroll
+                             aria-current="true"                             class="v4-focus-inset flex h-7 items-center justify-center rounded-full border px-4 text-sm font-medium tabular-nums transition-colors duration-200 v4-segment-active text-v4-fg"
+                        >$25K</a>
+                                            <a
+                            href="https://finotivefunding.com/rules?plan=instant-lite&amp;size=50000#rules"
+                            wire:navigate.preserve-scroll
+                                                        class="v4-focus-inset flex h-7 items-center justify-center rounded-full border px-4 text-sm font-medium tabular-nums transition-colors duration-200 border-transparent text-v4-muted v4-hover:text-v4-fg"
+                        >$50K</a>
+                                            <a
+                            href="https://finotivefunding.com/rules?plan=instant-lite&amp;size=100000#rules"
+                            wire:navigate.preserve-scroll
+                                                        class="v4-focus-inset flex h-7 items-center justify-center rounded-full border px-4 text-sm font-medium tabular-nums transition-colors duration-200 border-transparent text-v4-muted v4-hover:text-v4-fg"
+                        >$100K</a>
+                                    </nav>
+            </div>
+            </header>
+
+    <div class="flex flex-col lg:flex-row">
+                    <article class="flex flex-col gap-4.5 rounded-2xl border bg-v4-card-top p-5 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-x-8 border-white/8 lg:min-w-0 lg:flex-1">
+    <header class="flex min-h-7 flex-wrap items-center gap-2.5 sm:max-lg:col-span-2">
+                    <span class="flex size-7 items-center justify-center rounded-full bg-white/8 text-xs font-semibold text-v4-fg tabular-nums">1</span>
+        
+        <h3 class="min-w-0 flex-1 text-sm font-semibold text-v4-fg sm:text-base">Day one</h3>
+
+                    </header>
+
+    <div class="flex flex-col gap-0.5">
+        <span class="text-xs text-v4-muted">Profit target</span>
+        <p class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+            <span class="text-4xl font-bold tracking-tight text-v4-fg">N/A</span>
+            <span class="text-sm text-v4-muted">No evaluation</span>
+        </p>
+    </div>
+
+    <div class="flex flex-col gap-2.5 border-t border-white/7 pt-4.5 sm:max-lg:border-t-0 sm:max-lg:pt-0">
+        <span class="text-xs font-semibold tracking-wider text-v4-muted uppercase">To start</span>
+        <ul class="flex flex-col gap-2">
+                            <li class="flex items-start gap-2 text-sm text-v4-fg-2">
+                    <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-v4-green/15 text-v4-green">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-check"></use>
+</svg>
+                    </span>
+                    Funded from your very first trade
+                </li>
+                    </ul>
+    </div>
+
+            <div class="mt-auto flex flex-col gap-2.5 border-t border-white/7 pt-4.5 sm:max-lg:col-span-2">
+            <span class="text-xs font-semibold tracking-wider text-v4-muted uppercase">Limits</span>
+            <dl class="flex flex-col rounded-v4-lg border border-white/6 bg-v4-card-bottom px-3.5 py-0.5">
+                                    <div class="flex items-center justify-between gap-3 py-3">
+                        <dt class="flex items-center gap-2 text-sm text-v4-fg-2">
+                            <span class="size-1.75 shrink-0 rounded-full bg-v4-red"></span>
+                            Daily drawdown
+                        </dt>
+                        <dd class="flex flex-col items-end tabular-nums">
+                            <span class="text-base font-semibold text-v4-fg">3%</span>
+                            <span class="text-xs text-v4-muted">$750 a day</span>
+                        </dd>
+                    </div>
+                                    <div class="flex items-center justify-between gap-3 py-3 border-t border-white/6">
+                        <dt class="flex items-center gap-2 text-sm text-v4-fg-2">
+                            <span class="size-1.75 shrink-0 rounded-full bg-v4-red"></span>
+                            Max drawdown
+                        </dt>
+                        <dd class="flex flex-col items-end tabular-nums">
+                            <span class="text-base font-semibold text-v4-fg">6%</span>
+                            <span class="text-xs text-v4-muted">Floor $23,500</span>
+                        </dd>
+                    </div>
+                            </dl>
+        </div>
+    </article>
+
+                            <div class="flex shrink-0 items-center justify-center gap-1.5 py-2.5 lg:w-13 lg:flex-col lg:py-0" aria-hidden="true">
+                    <span class="flex size-8 items-center justify-center rounded-full border border-v4-green-muted bg-v4-green/12 text-v4-green">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-4 rotate-90 lg:rotate-0 lg:rtl:-scale-x-100">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-arrow-right"></use>
+</svg>
+                    </span>
+                    <span class="text-xs text-v4-muted">Start</span>
+                </div>
+                                <article class="flex flex-col gap-4.5 rounded-2xl border bg-v4-card-top p-5 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-x-8 border-v4-green-muted/80 lg:min-w-0 lg:flex-1">
+    <header class="flex min-h-7 flex-wrap items-center gap-2.5 sm:max-lg:col-span-2">
+                    <span class="flex size-7 items-center justify-center rounded-full bg-v4-green/15 text-v4-green">
+                <svg aria-hidden="true" focusable="false" class="shrink-0 size-4">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-check"></use>
+</svg>
+            </span>
+        
+        <h3 class="min-w-0 flex-1 text-sm font-semibold text-v4-fg sm:text-base">Funded</h3>
+
+                            <span class="rounded-full bg-v4-green/15 px-2 py-1 text-xs font-medium text-v4-brand">On demand · up to 85% split</span>
+            </header>
+
+    <div class="flex flex-col gap-0.5">
+        <span class="text-xs text-v4-muted">Profit target</span>
+        <p class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+            <span class="text-4xl font-bold tracking-tight text-v4-fg">N/A</span>
+            <span class="text-sm text-v4-muted">Minimum payout 1%</span>
+        </p>
+    </div>
+
+    <div class="flex flex-col gap-2.5 border-t border-white/7 pt-4.5 sm:max-lg:border-t-0 sm:max-lg:pt-0">
+        <span class="text-xs font-semibold tracking-wider text-v4-muted uppercase">Payouts</span>
+        <ul class="flex flex-col gap-2">
+                            <li class="flex items-start gap-2 text-sm text-v4-fg-2">
+                    <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-v4-green/15 text-v4-green">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-check"></use>
+</svg>
+                    </span>
+                    5 profitable days
+                </li>
+                            <li class="flex items-start gap-2 text-sm text-v4-fg-2">
+                    <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-v4-green/15 text-v4-green">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-check"></use>
+</svg>
+                    </span>
+                    Don&#039;t get any strikes
+                </li>
+                    </ul>
+    </div>
+
+            <div class="mt-auto flex flex-col gap-2.5 border-t border-white/7 pt-4.5 sm:max-lg:col-span-2">
+            <span class="text-xs font-semibold tracking-wider text-v4-muted uppercase">Limits</span>
+            <dl class="flex flex-col rounded-v4-lg border border-white/6 bg-v4-card-bottom px-3.5 py-0.5">
+                                    <div class="flex items-center justify-between gap-3 py-3">
+                        <dt class="flex items-center gap-2 text-sm text-v4-fg-2">
+                            <span class="size-1.75 shrink-0 rounded-full bg-v4-red"></span>
+                            Daily drawdown
+                        </dt>
+                        <dd class="flex flex-col items-end tabular-nums">
+                            <span class="text-base font-semibold text-v4-fg">3%</span>
+                            <span class="text-xs text-v4-muted">$750 a day</span>
+                        </dd>
+                    </div>
+                                    <div class="flex items-center justify-between gap-3 py-3 border-t border-white/6">
+                        <dt class="flex items-center gap-2 text-sm text-v4-fg-2">
+                            <span class="size-1.75 shrink-0 rounded-full bg-v4-red"></span>
+                            Max drawdown
+                        </dt>
+                        <dd class="flex flex-col items-end tabular-nums">
+                            <span class="text-base font-semibold text-v4-fg">6%</span>
+                            <span class="text-xs text-v4-muted">Floor $23,500</span>
+                        </dd>
+                    </div>
+                            </dl>
+        </div>
+    </article>
+
+                        </div>
+
+    </section>
+
+            <section
+    class="v4-raised flex flex-col gap-4 rounded-v4-xl p-4 sm:p-6"
+    x-data="{
+        tab: 'strike',
+        init() {
+            const row = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+
+            if (row?.dataset.tab) {
+                this.tab = row.dataset.tab;
+            }
+        },
+    }"
+>
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+     role="tablist"     class="v4-well inline-flex shrink-0 items-center gap-0.5 rounded-full h-9 p-[3px] no-scrollbar max-w-full self-start overflow-x-auto" aria-label="Rule type"
+>
+    <button
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    x-on:click="tab = 'strike'"
+                    x-bind:aria-selected="tab === 'strike'"
+                    class="group v4-focus-inset flex h-full shrink-0 cursor-pointer items-center gap-2 rounded-full border border-transparent ps-4 pe-0.75 text-sm font-medium whitespace-nowrap text-v4-muted transition-colors duration-200 aria-selected:v4-segment-active aria-selected:text-v4-fg v4-hover:text-v4-fg"
+                >
+                    Strike rules
+                    <span class="flex size-5 items-center justify-center rounded-full bg-white/8 text-xs font-semibold text-v4-fg-2 tabular-nums group-aria-selected:bg-black/25 group-aria-selected:text-v4-fg">3</span>
+                </button>
+                            <button
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    x-on:click="tab = 'recoverable'"
+                    x-bind:aria-selected="tab === 'recoverable'"
+                    class="group v4-focus-inset flex h-full shrink-0 cursor-pointer items-center gap-2 rounded-full border border-transparent ps-4 pe-0.75 text-sm font-medium whitespace-nowrap text-v4-muted transition-colors duration-200 aria-selected:v4-segment-active aria-selected:text-v4-fg v4-hover:text-v4-fg"
+                >
+                    Recoverable rules
+                    <span class="flex size-5 items-center justify-center rounded-full bg-white/8 text-xs font-semibold text-v4-fg-2 tabular-nums group-aria-selected:bg-black/25 group-aria-selected:text-v4-fg">3</span>
+                </button>
+</div>
+
+        <span x-show="tab === 'strike'" class="flex items-center gap-2 self-start rounded-v4-md border border-v4-red/45 bg-v4-red/12 px-3.5 py-2 text-xs font-semibold text-v4-red sm:self-auto">
+            <svg aria-hidden="true" focusable="false" class="shrink-0 size-4">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-x-circle"></use>
+</svg>
+            5 Strikes = Account Closure
+        </span>
+        <span x-show="tab === 'recoverable'" x-cloak class="flex items-center gap-2 self-start rounded-v4-md border border-v4-blue/45 bg-v4-blue/12 px-3.5 py-2 text-xs font-semibold text-v4-blue sm:self-auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 size-4">
+                <path d="M4 17.5 10 11l4 4 6-7" /><path d="M15 8h5v5" />
+            </svg>
+            Fix it before you ask for a payout
+        </span>
+    </header>
+
+    <div x-show="tab === 'strike'" class="flex flex-col gap-2.5">
+                    <article
+    id="floating-drawdown"
+    data-tab="strike"
+    x-data="{ open: window.location.hash === '#floating-drawdown' }"
+    x-init="open && $nextTick(() => $el.scrollIntoView({ block: 'start' }))"
+    x-bind:data-open="open"
+    class="group/row scroll-mt-24 rounded-2xl border border-white/8 bg-v4-card-top transition-colors duration-200 data-[open=true]:border-white/14"
+>
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="v4-focus-inset flex w-full cursor-pointer items-start gap-4 rounded-2xl p-4 text-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 size-5.5 text-v4-amber">
+                <path d="M3.5 9.5c2-2 3.5-2 5.5 0s3.5 2 5.5 0 3.5-2 5.5 0M3.5 16h17" />
+            </svg>
+
+        <span class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-sm font-semibold text-v4-fg sm:text-base">Floating drawdown</span>
+                <span class="text-sm text-v4-muted-2">The combined floating profit on each symbol may drop to −2% of the initial account balance on Challenge accounts, or −1.5% on Instant accounts. On Instant accounts, the first time is only a warning.</span>
+            </span>
+
+            <span class="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-end sm:gap-0.5">
+                <span class="text-lg font-bold tabular-nums text-v4-amber">1.5%</span>
+                <span class="text-xs text-v4-muted">$375 per symbol</span>
+            </span>
+        </span>
+
+        <svg aria-hidden="true" focusable="false" class="shrink-0 mt-1 size-4 text-v4-muted transition-transform duration-200 group-data-[open=true]/row:rotate-180 group-data-[open=true]/row:text-v4-fg">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-chevron-down"></use>
+</svg>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+        <div class="grid gap-3 px-4 pb-4 lg:grid-cols-5">
+            <div class="flex flex-col gap-2.5 rounded-v4-lg border border-white/6 bg-v4-card-bottom p-4 lg:col-span-3">
+                <span class="text-xs font-bold tracking-wider text-v4-muted uppercase">How it is measured</span>
+
+                <article class="v4-inset flex flex-col gap-3 rounded-v4-xl p-4">
+    <header class="flex min-h-[26px] flex-wrap items-center justify-between gap-2" >
+        <h3 class="flex items-center gap-2 text-[15px] leading-5 font-semibold text-v4-fg">
+            Floating drawdown
+                                            </h3>
+                    <div class="flex flex-wrap items-center gap-1.5"><span class="text-sm text-v4-muted">XAU/USD</span>
+        <span data-tone="red"  data-mark="cross"  class="inline-flex items-center whitespace-nowrap tabular-nums shrink-0 h-6 gap-[7px] rounded-v4-sm ps-2 pe-[9px] text-xs leading-3 font-semibold tracking-[0.24px] bg-v4-red/20 text-v4-red">
+            <svg aria-hidden="true" focusable="false" class="shrink-0 size-[9px]">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-cross-bold"></use>
+</svg>
+        Breach
+</span></div>
+            </header>
+            <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-v4-muted">Open P&amp;L</dt>
+                <dd class="text-base font-semibold tabular-nums text-v4-red"><span dir="ltr">−$375</span></dd>
+            </div>
+                    <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-v4-muted">Floating drawdown</dt>
+                <dd class="text-base font-semibold tabular-nums text-v4-fg"><span dir="ltr">1.5%</span></dd>
+            </div>
+                    <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-v4-muted">Limit</dt>
+                <dd class="text-base font-semibold tabular-nums text-v4-amber"><span dir="ltr">−$375</span></dd>
+            </div>
+                    <div class="flex flex-col gap-0.5">
+                <dt class="text-xs text-v4-muted">Room left</dt>
+                <dd class="text-base font-semibold tabular-nums text-v4-fg"><span dir="ltr">$0</span></dd>
+            </div>
+            </dl>
+
+    <div class="relative pt-5" dir="ltr">
+        <svg viewBox="0 0 600 110" preserveAspectRatio="none" class="h-25 w-full overflow-visible" aria-hidden="true">
+            <path d="M0 92 L600 92 L600 110 L0 110 Z" class="fill-v4-red/8" />
+            <line x1="0" x2="600" y1="46.6" y2="46.6" class="stroke-white/14" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+            <line x1="0" x2="600" y1="92" y2="92" class="stroke-v4-amber" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <path d="M0 46.6 L40 33 L80 37.5 L120 30.7 L160 19.4 L200 28.4 L240 14.8 L280 8 L320 23.9 L360 42.1 L400 33 L440 60.2 L480 53.4 L520 71.6 L560 82.9 L600 92" fill="none" class="stroke-v4-fg" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="absolute right-0 -translate-y-full pb-0.5 text-xs text-v4-faint" style="top: calc(1.25rem + 2.648rem)">$0</span>
+        <span class="absolute right-0 -translate-y-full pb-2.5 text-xs font-bold text-v4-red" style="top: calc(1.25rem + 5.227rem)">Breach</span>
+        <span class="absolute right-0 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-v4-red ring-4 ring-v4-red/30" style="top: calc(1.25rem + 5.227rem)"></span>
+        <span class="absolute left-1 pt-1 text-xs font-semibold text-v4-amber" style="top: calc(1.25rem + 5.227rem)">Limit −$375</span>
+    </div>
+
+    <ul class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-v4-muted">
+        <li class="flex items-center gap-1.5"><span class="w-3.5 border-t-2 border-v4-fg"></span>Open P&amp;L, all XAU/USD trades</li>
+        <li class="flex items-center gap-1.5"><span class="w-3.5 border-t-2 border-v4-amber"></span>Limit, 1.5% of the initial balance</li>
+    </ul>
+    </article>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-2">
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                        For example
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">On a $25K account with an initial balance of $25,000, you have 2 open positions on XAUUSD with a combined floating P&amp;L of −$750. This equates to a floating drawdown of 3% on XAUUSD positions combined. That is over the limit on every account (2% on Challenge, 1.5% on Instant), so it would be a breach.</p>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-v4-amber">
+                        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.5a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.5ZM7.25 6v3a.75.75 0 0 0 1.5 0V6a.75.75 0 0 0-1.5 0ZM8 11.9a.85.85 0 1 0 0-1.7.85.85 0 0 0 0 1.7Z" fill="currentColor" /></svg>
+                        What happens
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">The first breach is a formal warning. After that, each breach is one strike and that payout drops to 10%.</p>
+                </div>
+
+                            </div>
+        </div>
+    </div>
+</article>
+                    <article
+    id="notional-volume"
+    data-tab="strike"
+    x-data="{ open: window.location.hash === '#notional-volume' }"
+    x-init="open && $nextTick(() => $el.scrollIntoView({ block: 'start' }))"
+    x-bind:data-open="open"
+    class="group/row scroll-mt-24 rounded-2xl border border-white/8 bg-v4-card-top transition-colors duration-200 data-[open=true]:border-white/14"
+>
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="v4-focus-inset flex w-full cursor-pointer items-start gap-4 rounded-2xl p-4 text-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 size-5.5 text-v4-amber">
+                <path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8 12 3.5Z" /><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5" />
+            </svg>
+
+        <span class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-sm font-semibold text-v4-fg sm:text-base">Notional volume</span>
+                <span class="text-sm text-v4-muted-2">The total open volume across all open positions should not exceed 2,500% of the account balance.</span>
+            </span>
+
+            <span class="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-end sm:gap-0.5">
+                <span class="text-lg font-bold tabular-nums text-v4-amber">2,500%</span>
+                <span class="text-xs text-v4-muted">$625,000 open at once</span>
+            </span>
+        </span>
+
+        <svg aria-hidden="true" focusable="false" class="shrink-0 mt-1 size-4 text-v4-muted transition-transform duration-200 group-data-[open=true]/row:rotate-180 group-data-[open=true]/row:text-v4-fg">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-chevron-down"></use>
+</svg>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+        <div class="grid gap-3 px-4 pb-4 lg:grid-cols-5">
+            <div class="flex flex-col gap-2.5 rounded-v4-lg border border-white/6 bg-v4-card-bottom p-4 lg:col-span-3">
+                <span class="text-xs font-bold tracking-wider text-v4-muted uppercase">On your dashboard</span>
+
+                <article class="v4-inset flex flex-col gap-3 rounded-v4-xl p-4">
+    <header class="flex min-h-[26px] flex-wrap items-center justify-between gap-2" >
+        <h3 class="flex items-center gap-2 text-[15px] leading-5 font-semibold text-v4-fg">
+            Notional volume
+                                            </h3>
+                    <div class="flex flex-wrap items-center gap-1.5"><span data-tone="green"  data-mark="dot"  class="inline-flex items-center whitespace-nowrap tabular-nums shrink-0 h-6 gap-[7px] rounded-v4-sm ps-2 pe-[9px] text-xs leading-3 font-semibold tracking-[0.24px] bg-v4-green/12 text-v4-green">
+            <span class="shrink-0 rounded-full bg-current size-[7px]"></span>
+        Safe
+</span></div>
+            </header>
+            <p class="flex flex-wrap items-baseline gap-x-0.5 tabular-nums">
+        <span class="text-3xl font-semibold tracking-tight text-v4-fg">1,000%</span>
+        <span class="text-lg text-v4-muted">/2,500%</span>
+    </p>
+
+    <div class="relative flex h-6.5 w-full overflow-hidden rounded-v4-sm bg-black/40">
+                    <span class="h-full border-e border-black/60 bg-v4-fg/90" style="width: 18%"></span>
+                    <span class="h-full border-e border-black/60 bg-v4-fg/75" style="width: 12%"></span>
+                    <span class="h-full border-e border-black/60 bg-v4-fg/60" style="width: 10%"></span>
+                <span class="absolute inset-y-0 end-2.5 flex items-center text-xs text-v4-muted-2 tabular-nums">1,500% available</span>
+    </div>
+
+    <ul class="flex flex-wrap gap-1.5">
+                    <li class="flex items-center gap-2 rounded-2xl bg-white/5 px-2.5 py-1.5 text-sm text-v4-muted-2">
+                XAU/USD
+                <span class="font-semibold text-v4-fg tabular-nums">450%</span>
+            </li>
+                    <li class="flex items-center gap-2 rounded-2xl bg-white/5 px-2.5 py-1.5 text-sm text-v4-muted-2">
+                GBP/JPY
+                <span class="font-semibold text-v4-fg tabular-nums">300%</span>
+            </li>
+                    <li class="flex items-center gap-2 rounded-2xl bg-white/5 px-2.5 py-1.5 text-sm text-v4-muted-2">
+                EUR/USD
+                <span class="font-semibold text-v4-fg tabular-nums">250%</span>
+            </li>
+            </ul>
+    </article>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-2">
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                        For example
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">On a $25K account your open trades can add up to $625,000. A new trade that takes the total to $650,000 is a breach, even if margin allows it.</p>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-v4-amber">
+                        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.5a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.5ZM7.25 6v3a.75.75 0 0 0 1.5 0V6a.75.75 0 0 0-1.5 0ZM8 11.9a.85.85 0 1 0 0-1.7.85.85 0 0 0 0 1.7Z" fill="currentColor" /></svg>
+                        What happens
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">One strike with no warning, and that payout drops to 10%.</p>
+                </div>
+
+                            </div>
+        </div>
+    </div>
+</article>
+                    <article
+    id="weekend-holding"
+    data-tab="strike"
+    x-data="{ open: window.location.hash === '#weekend-holding' }"
+    x-init="open && $nextTick(() => $el.scrollIntoView({ block: 'start' }))"
+    x-bind:data-open="open"
+    class="group/row scroll-mt-24 rounded-2xl border border-white/8 bg-v4-card-top transition-colors duration-200 data-[open=true]:border-white/14"
+>
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="v4-focus-inset flex w-full cursor-pointer items-start gap-4 rounded-2xl p-4 text-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 size-5.5 text-v4-amber">
+                <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" />
+            </svg>
+
+        <span class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-sm font-semibold text-v4-fg sm:text-base">Weekend holding</span>
+                <span class="text-sm text-v4-muted-2">Close non crypto trades before Friday 17:00 New York time.</span>
+            </span>
+
+            <span class="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-end sm:gap-0.5">
+                <span class="text-lg font-bold tabular-nums text-v4-amber">Fri 17:00</span>
+                <span class="text-xs text-v4-muted">New York time</span>
+            </span>
+        </span>
+
+        <svg aria-hidden="true" focusable="false" class="shrink-0 mt-1 size-4 text-v4-muted transition-transform duration-200 group-data-[open=true]/row:rotate-180 group-data-[open=true]/row:text-v4-fg">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-chevron-down"></use>
+</svg>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+        <div class="grid gap-3 px-4 pb-4 lg:grid-cols-5">
+            <div class="flex flex-col gap-2.5 rounded-v4-lg border border-white/6 bg-v4-card-bottom p-4 lg:col-span-3">
+                <span class="text-xs font-bold tracking-wider text-v4-muted uppercase">On your dashboard</span>
+
+                <article class="v4-inset flex flex-col gap-3 rounded-v4-xl p-4">
+    <header class="flex min-h-[26px] flex-wrap items-center justify-between gap-2" >
+        <h3 class="flex items-center gap-2 text-[15px] leading-5 font-semibold text-v4-fg">
+            Weekend holding
+                                            </h3>
+                    <div class="flex flex-wrap items-center gap-1.5"><span data-tone="green"  data-mark="dot"  class="inline-flex items-center whitespace-nowrap tabular-nums shrink-0 h-6 gap-[7px] rounded-v4-sm ps-2 pe-[9px] text-xs leading-3 font-semibold tracking-[0.24px] bg-v4-green/12 text-v4-green">
+            <span class="shrink-0 rounded-full bg-current size-[7px]"></span>
+        Safe
+</span></div>
+            </header>
+            <div class="flex flex-col gap-0.5">
+        <span class="text-sm text-v4-muted">Market closed for the weekend</span>
+        <p class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+            <span class="text-3xl font-semibold tracking-tight text-v4-fg">Fri 17:00</span>
+            <span class="text-xl text-v4-red rtl:-scale-x-100" aria-hidden="true">→</span>
+            <span class="text-3xl font-semibold tracking-tight text-v4-fg">Sun 17:00</span>
+            <span class="text-sm text-v4-muted">New York</span>
+        </p>
+        <span class="text-xs text-v4-muted">Close non crypto trades before Friday 17:00. Crypto can stay open.</span>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <div class="relative h-7 overflow-hidden rounded-v4-sm bg-white/5">
+            <span class="v4-stripes absolute inset-y-0 rounded-v4-sm border border-v4-red/60 bg-v4-red/15 text-v4-red/45" style="inset-inline-start: 67.142857142857%; width: 28.571428571429%"></span>
+        </div>
+        <div class="flex justify-between text-xs text-v4-muted">
+                            <span>Mon</span>
+                            <span>Tue</span>
+                            <span>Wed</span>
+                            <span>Thu</span>
+                            <span>Fri</span>
+                            <span>Sat</span>
+                            <span>Sun</span>
+                            <span>Mon</span>
+                    </div>
+    </div>
+    </article>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-2">
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                        For example
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">You leave a gold trade open past Friday 17:00 New York without the Weekend Holding add-on. Crypto trades may stay open.</p>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-v4-amber">
+                        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.5a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.5ZM7.25 6v3a.75.75 0 0 0 1.5 0V6a.75.75 0 0 0-1.5 0ZM8 11.9a.85.85 0 1 0 0-1.7.85.85 0 0 0 0 1.7Z" fill="currentColor" /></svg>
+                        What happens
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">One strike with no warning, and that payout drops to 10%.</p>
+                </div>
+
+                            </div>
+        </div>
+    </div>
+</article>
+            </div>
+
+            <div x-show="tab === 'recoverable'" x-cloak class="flex flex-col gap-2.5">
+                            <article
+    id="high-frequency-trading"
+    data-tab="recoverable"
+    x-data="{ open: window.location.hash === '#high-frequency-trading' }"
+    x-init="open && $nextTick(() => $el.scrollIntoView({ block: 'start' }))"
+    x-bind:data-open="open"
+    class="group/row scroll-mt-24 rounded-2xl border border-white/8 bg-v4-card-top transition-colors duration-200 data-[open=true]:border-white/14"
+>
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="v4-focus-inset flex w-full cursor-pointer items-start gap-4 rounded-2xl p-4 text-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 size-5.5 text-v4-blue">
+                <path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />
+            </svg>
+
+        <span class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-sm font-semibold text-v4-fg sm:text-base">High Frequency Trading</span>
+                <span class="text-sm text-v4-muted-2">Under 20% of your profit may come from trades held less than 2 minutes.</span>
+            </span>
+
+            <span class="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-end sm:gap-0.5">
+                <span class="text-lg font-bold tabular-nums text-v4-blue">20%</span>
+                <span class="text-xs text-v4-muted">of profit, under 2 minutes</span>
+            </span>
+        </span>
+
+        <svg aria-hidden="true" focusable="false" class="shrink-0 mt-1 size-4 text-v4-muted transition-transform duration-200 group-data-[open=true]/row:rotate-180 group-data-[open=true]/row:text-v4-fg">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-chevron-down"></use>
+</svg>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+        <div class="grid gap-3 px-4 pb-4 lg:grid-cols-5">
+            <div class="flex flex-col gap-2.5 rounded-v4-lg border border-white/6 bg-v4-card-bottom p-4 lg:col-span-3">
+                <span class="text-xs font-bold tracking-wider text-v4-muted uppercase">On your dashboard</span>
+
+                <article class="v4-inset flex flex-col gap-3 rounded-v4-xl p-4">
+    <header class="flex min-h-[26px] flex-wrap items-center justify-between gap-2" >
+        <h3 class="flex items-center gap-2 text-[15px] leading-5 font-semibold text-v4-fg">
+            High Frequency Trading
+                                            </h3>
+                    <div class="flex flex-wrap items-center gap-1.5"><span data-tone="amber"  data-mark="dot"  class="inline-flex items-center whitespace-nowrap tabular-nums shrink-0 h-6 gap-[7px] rounded-v4-sm ps-2 pe-[9px] text-xs leading-3 font-semibold tracking-[0.24px] bg-v4-amber/12 text-v4-amber">
+            <span class="shrink-0 rounded-full bg-current size-[7px]"></span>
+        Warning
+</span></div>
+            </header>
+            <p class="flex items-baseline gap-2 tabular-nums">
+        <span class="text-3xl font-semibold tracking-tight text-v4-fg">12%</span>
+        <span class="text-sm text-v4-muted">/ 20% max</span>
+    </p>
+
+    <div class="relative w-full overflow-hidden bg-black/40 h-[26px] rounded-v4-sm">
+    <div
+        class="h-full rounded-[inherit] duration-500 bg-v4-amber"
+        style="width: 60%"    ></div>
+        
+</div>
+
+    <dl class="flex flex-col">
+                    <div class="flex items-center gap-2 py-1.5 text-xs sm:text-sm font-semibold text-v4-fg">
+                <dt class="flex min-w-0 flex-1 items-center gap-2">
+                    <span class="truncate">Trades under 2 minutes</span>
+                                    </dt>
+                <dd class="w-10 text-end text-xs font-medium text-v4-muted tabular-nums">12%</dd>
+                <dd class="w-18 text-end font-semibold text-v4-fg tabular-nums">$960</dd>
+            </div>
+                    <div class="flex items-center gap-2 py-1.5 text-xs sm:text-sm border-t border-white/6 text-v4-muted">
+                <dt class="flex min-w-0 flex-1 items-center gap-2">
+                    <span class="truncate">Longer trades</span>
+                                    </dt>
+                <dd class="w-10 text-end text-xs font-medium text-v4-muted tabular-nums">88%</dd>
+                <dd class="w-18 text-end font-semibold text-v4-fg tabular-nums">$7,040</dd>
+            </div>
+            </dl>
+    </article>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-2">
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                        For example
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">You made $3,500 this cycle and $1,050 of it (30%) came from trades held under 2 minutes. Make more on longer trades to get under 20%.</p>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-v4-blue">
+                        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.5a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.5ZM7.25 6v3a.75.75 0 0 0 1.5 0V6a.75.75 0 0 0-1.5 0ZM8 11.9a.85.85 0 1 0 0-1.7.85.85 0 0 0 0 1.7Z" fill="currentColor" /></svg>
+                        What happens
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">Request a payout while it is active and you get one strike, and that payout drops to 10%.</p>
+                </div>
+
+                                    <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                        <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                            <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                            Good to know
+                        </span>
+                        <p class="text-sm/5.5 text-v4-fg">Checked once you have 10 or more closed trades in the cycle.</p>
+                    </div>
+                            </div>
+        </div>
+    </div>
+</article>
+                            <article
+    id="profit-concentration"
+    data-tab="recoverable"
+    x-data="{ open: window.location.hash === '#profit-concentration' }"
+    x-init="open && $nextTick(() => $el.scrollIntoView({ block: 'start' }))"
+    x-bind:data-open="open"
+    class="group/row scroll-mt-24 rounded-2xl border border-white/8 bg-v4-card-top transition-colors duration-200 data-[open=true]:border-white/14"
+>
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="v4-focus-inset flex w-full cursor-pointer items-start gap-4 rounded-2xl p-4 text-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 size-5.5 text-v4-blue">
+                <circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r=".9" fill="currentColor" />
+            </svg>
+
+        <span class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-sm font-semibold text-v4-fg sm:text-base">Profit Concentration</span>
+                <span class="text-sm text-v4-muted-2">Under 60% of your profit may come from a single position.</span>
+            </span>
+
+            <span class="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-end sm:gap-0.5">
+                <span class="text-lg font-bold tabular-nums text-v4-blue">60%</span>
+                <span class="text-xs text-v4-muted">of profit, one position</span>
+            </span>
+        </span>
+
+        <svg aria-hidden="true" focusable="false" class="shrink-0 mt-1 size-4 text-v4-muted transition-transform duration-200 group-data-[open=true]/row:rotate-180 group-data-[open=true]/row:text-v4-fg">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-chevron-down"></use>
+</svg>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+        <div class="grid gap-3 px-4 pb-4 lg:grid-cols-5">
+            <div class="flex flex-col gap-2.5 rounded-v4-lg border border-white/6 bg-v4-card-bottom p-4 lg:col-span-3">
+                <span class="text-xs font-bold tracking-wider text-v4-muted uppercase">On your dashboard</span>
+
+                <article class="v4-inset flex flex-col gap-3 rounded-v4-xl p-4">
+    <header class="flex min-h-[26px] flex-wrap items-center justify-between gap-2" >
+        <h3 class="flex items-center gap-2 text-[15px] leading-5 font-semibold text-v4-fg">
+            Profit Concentration
+                                            </h3>
+                    <div class="flex flex-wrap items-center gap-1.5"><span data-tone="amber"  data-mark="dot"  class="inline-flex items-center whitespace-nowrap tabular-nums shrink-0 h-6 gap-[7px] rounded-v4-sm ps-2 pe-[9px] text-xs leading-3 font-semibold tracking-[0.24px] bg-v4-amber/12 text-v4-amber">
+            <span class="shrink-0 rounded-full bg-current size-[7px]"></span>
+        Warning
+</span></div>
+            </header>
+            <p class="flex items-baseline gap-2 tabular-nums">
+        <span class="text-3xl font-semibold tracking-tight text-v4-fg">45%</span>
+        <span class="text-sm text-v4-muted">/ 60% max</span>
+    </p>
+
+    <div class="relative w-full overflow-hidden bg-black/40 h-[26px] rounded-v4-sm">
+    <div
+        class="h-full rounded-[inherit] duration-500 bg-v4-amber"
+        style="width: 75%"    ></div>
+        
+</div>
+
+    <dl class="flex flex-col">
+                    <div class="flex items-center gap-2 py-1.5 text-xs sm:text-sm font-semibold text-v4-fg">
+                <dt class="flex min-w-0 flex-1 items-center gap-2">
+                    <span class="truncate">XAU/USD</span>
+                                            <span class="rounded-v4-sm bg-v4-green/15 px-1.5 py-0.5 text-xs font-medium text-v4-green">Buy</span>
+                                    </dt>
+                <dd class="w-10 text-end text-xs font-medium text-v4-muted tabular-nums">45%</dd>
+                <dd class="w-18 text-end font-semibold text-v4-fg tabular-nums">$3,600</dd>
+            </div>
+                    <div class="flex items-center gap-2 py-1.5 text-xs sm:text-sm border-t border-white/6 text-v4-muted">
+                <dt class="flex min-w-0 flex-1 items-center gap-2">
+                    <span class="truncate">Everything else</span>
+                                    </dt>
+                <dd class="w-10 text-end text-xs font-medium text-v4-muted tabular-nums">55%</dd>
+                <dd class="w-18 text-end font-semibold text-v4-fg tabular-nums">$4,400</dd>
+            </div>
+            </dl>
+    </article>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-2">
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                        For example
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">You made $3,500 this cycle and $2,450 of it (70%) came from one XAUUSD buy position. Profit from other positions brings it under 60%.</p>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-v4-blue">
+                        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.5a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.5ZM7.25 6v3a.75.75 0 0 0 1.5 0V6a.75.75 0 0 0-1.5 0ZM8 11.9a.85.85 0 1 0 0-1.7.85.85 0 0 0 0 1.7Z" fill="currentColor" /></svg>
+                        What happens
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">Request a payout while it is active and you get one strike, and that payout drops to 10%.</p>
+                </div>
+
+                                    <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                        <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                            <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                            Good to know
+                        </span>
+                        <p class="text-sm/5.5 text-v4-fg">Only closed trades count. Overlapping trades on the same symbol in the same direction count as one position, and a partial close stays part of it.</p>
+                    </div>
+                            </div>
+        </div>
+    </div>
+</article>
+                            <article
+    id="liquidity-abuse"
+    data-tab="recoverable"
+    x-data="{ open: window.location.hash === '#liquidity-abuse' }"
+    x-init="open && $nextTick(() => $el.scrollIntoView({ block: 'start' }))"
+    x-bind:data-open="open"
+    class="group/row scroll-mt-24 rounded-2xl border border-white/8 bg-v4-card-top transition-colors duration-200 data-[open=true]:border-white/14"
+>
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="v4-focus-inset flex w-full cursor-pointer items-start gap-4 rounded-2xl p-4 text-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5 size-5.5 text-v4-blue">
+                <path d="M12 3.5s6 6.6 6 10.8A6 6 0 0 1 6 14.3C6 10.1 12 3.5 12 3.5Z" /><path d="M9.5 15a2.6 2.6 0 0 0 2.5 2.4" opacity=".6" />
+            </svg>
+
+        <span class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-sm font-semibold text-v4-fg sm:text-base">Liquidity Abuse</span>
+                <span class="text-sm text-v4-muted-2">Under 20% of your profit may come from trades opened and closed 21:00 to 22:59 UTC.</span>
+            </span>
+
+            <span class="flex shrink-0 flex-wrap items-baseline gap-x-2 sm:flex-col sm:items-end sm:gap-0.5">
+                <span class="text-lg font-bold tabular-nums text-v4-blue">20%</span>
+                <span class="text-xs text-v4-muted">of profit, 21:00 to 22:59 UTC</span>
+            </span>
+        </span>
+
+        <svg aria-hidden="true" focusable="false" class="shrink-0 mt-1 size-4 text-v4-muted transition-transform duration-200 group-data-[open=true]/row:rotate-180 group-data-[open=true]/row:text-v4-fg">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-chevron-down"></use>
+</svg>
+    </button>
+
+    <div x-show="open" x-collapse x-cloak>
+        <div class="grid gap-3 px-4 pb-4 lg:grid-cols-5">
+            <div class="flex flex-col gap-2.5 rounded-v4-lg border border-white/6 bg-v4-card-bottom p-4 lg:col-span-3">
+                <span class="text-xs font-bold tracking-wider text-v4-muted uppercase">On your dashboard</span>
+
+                <article class="v4-inset flex flex-col gap-3 rounded-v4-xl p-4">
+    <header class="flex min-h-[26px] flex-wrap items-center justify-between gap-2" >
+        <h3 class="flex items-center gap-2 text-[15px] leading-5 font-semibold text-v4-fg">
+            Liquidity abuse
+                                            </h3>
+                    <div class="flex flex-wrap items-center gap-1.5"><span data-tone="green"  data-mark="dot"  class="inline-flex items-center whitespace-nowrap tabular-nums shrink-0 h-6 gap-[7px] rounded-v4-sm ps-2 pe-[9px] text-xs leading-3 font-semibold tracking-[0.24px] bg-v4-green/12 text-v4-green">
+            <span class="shrink-0 rounded-full bg-current size-[7px]"></span>
+        Safe
+</span></div>
+            </header>
+            <div class="flex flex-col gap-0.5">
+        <span class="text-sm text-v4-muted">Thin-liquidity window</span>
+        <p class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+            <span class="text-3xl font-semibold tracking-tight text-v4-fg">21:00</span>
+            <span class="text-xl text-v4-red rtl:-scale-x-100" aria-hidden="true">→</span>
+            <span class="text-3xl font-semibold tracking-tight text-v4-fg">22:59</span>
+            <span class="text-sm text-v4-muted">UTC</span>
+        </p>
+        <span class="text-xs text-v4-muted">All instruments</span>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <div class="flex justify-end gap-2 text-xs font-semibold text-v4-red tabular-nums">
+            <span>21:00</span>
+            <span>22:59</span>
+        </div>
+        <div class="relative h-7 overflow-hidden rounded-v4-sm bg-white/5">
+            <span class="v4-stripes absolute inset-y-0 rounded-v4-sm border border-v4-red/60 bg-v4-red/15 text-v4-red/45" style="inset-inline-start: 87.5%; width: 8.2638888888889%"></span>
+        </div>
+        <div class="flex justify-between text-xs text-v4-muted tabular-nums">
+                            <span>00:00</span>
+                            <span>03:00</span>
+                            <span>06:00</span>
+                            <span>09:00</span>
+                            <span>12:00</span>
+                            <span>15:00</span>
+                            <span>18:00</span>
+                            <span>21:00</span>
+                            <span>24:00</span>
+                    </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-v4-muted tabular-nums">
+            <span>Profit made in the window · <span class="font-semibold text-v4-fg" dir="ltr">$640 / $8,000</span></span>
+            <span><span class="font-semibold text-v4-green">8%</span> · Max limit <span class="font-semibold text-v4-fg">20%</span></span>
+        </div>
+        <div class="relative w-full overflow-hidden bg-black/40 h-[26px] rounded-v4-sm">
+    <div
+        class="h-full rounded-[inherit] duration-500 bg-v4-green"
+        style="width: 40%"    ></div>
+        
+</div>
+    </div>
+    </article>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:col-span-2">
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                        <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                        For example
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">You made $2,000 this cycle and $600 (30%) came from trades opened and closed between 21:00 and 22:59 UTC. Trading the Asian session itself is fine.</p>
+                </div>
+
+                <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                    <span class="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-v4-blue">
+                        <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M7.13 2.5a1 1 0 0 1 1.74 0l5.5 9.5a1 1 0 0 1-.87 1.5h-11a1 1 0 0 1-.87-1.5l5.5-9.5ZM7.25 6v3a.75.75 0 0 0 1.5 0V6a.75.75 0 0 0-1.5 0ZM8 11.9a.85.85 0 1 0 0-1.7.85.85 0 0 0 0 1.7Z" fill="currentColor" /></svg>
+                        What happens
+                    </span>
+                    <p class="text-sm/5.5 text-v4-fg">Request a payout while it is active and you get one strike, and that payout drops to 10%.</p>
+                </div>
+
+                                    <div class="flex flex-col gap-2 rounded-v4-lg border border-white/7 bg-v4-card-bottom p-4">
+                        <span class="flex items-center gap-2 text-xs font-bold tracking-wider text-v4-muted uppercase">
+                            <svg aria-hidden="true" focusable="false" class="shrink-0 size-3.5 text-v4-fg-2">
+    <use href="https://finotivefunding.com/images/dashboard-v4/icons.svg#v4-info"></use>
+</svg>
+                            One window
+                        </span>
+                        <p class="text-sm/5.5 text-v4-fg">The same window covers every instrument, Asian indices included.</p>
+                    </div>
+                            </div>
+        </div>
+    </div>
+</article>
+                    </div>
+    
+    </section>
+    
+    </div>
+            
