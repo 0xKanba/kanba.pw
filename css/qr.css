@@ -119,3 +119,52 @@ button:disabled{opacity:.4;cursor:not-allowed}.full-button{width:100%}
  .status-pill{display:none}
  .qr-brand{font-size:12px}
 }
+
+
+/* QR mobile overflow and camera controls hardening */
+html,body{
+  width:100%;
+  max-width:100%;
+  overflow-x:clip;
+  overscroll-behavior-x:none;
+}
+.qr-app{
+  width:min(760px,calc(100% - 28px));
+  max-width:100%;
+  min-width:0;
+}
+.qr-app,.qr-app *{box-sizing:border-box}
+.qr-app .panel,.qr-app .tool-layer,.qr-app .scan-input-row,
+.qr-app .camera-panel,.qr-app .camera-footer{min-width:0;max-width:100%}
+.qr-app img,.qr-app video,.qr-app canvas,.qr-app input,.qr-app textarea{max-width:100%}
+#footer{max-width:100%;overflow-x:clip}
+.camera-frame{width:100%;min-width:0}
+.camera-frame video{
+  width:100%;
+  height:auto;
+  min-width:0;
+  object-fit:cover;
+  background:#080b10;
+}
+.camera-actions{min-width:0}
+.camera-switch{
+  min-height:36px;
+  padding:7px 10px;
+  border:1px solid var(--site-border);
+  border-radius:9px;
+  background:var(--site-surface);
+  white-space:nowrap;
+}
+.camera-switch[hidden]{display:none!important}
+@media(max-width:520px){
+  .qr-app{width:calc(100% - 20px);margin-inline:auto}
+  .camera-footer{align-items:flex-start;gap:8px}
+  .camera-actions{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .camera-actions .text-button{max-width:calc(50% - 4px);white-space:normal}
+  .camera-switch{min-height:40px;justify-content:center;flex:1}
+  #close-camera{flex:1;text-align:center}
+}
+@media(max-width:360px){
+  .qr-app{width:calc(100% - 16px)}
+  .camera-switch{padding-inline:7px;font-size:10px}
+}
