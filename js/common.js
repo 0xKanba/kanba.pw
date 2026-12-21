@@ -55,8 +55,13 @@ function initKanbaCommon() {
 
       const tabsHtml = data.tabs
         .map((tab) => {
-          const target = tab.external ? ' target="_blank"' : "";
-          return `<a href="${tab.url}" class="footer-tab" data-page="${tab.page}"${target}>${tab.label}</a>`;
+          const rawUrl = String(tab.url || "#").trim();
+          // اجعل كل الروابط الداخلية من جذر الموقع، حتى تعمل من أي مجلد.
+          const href = /^(https?:)?\/\//i.test(rawUrl) || /^(mailto:|tel:|#)/i.test(rawUrl)
+            ? rawUrl
+            : `/${rawUrl.replace(/^\/+/, "")}`;
+          const target = tab.external ? ' target="_blank" rel="noopener noreferrer"' : "";
+          return `<a href="${href}" class="footer-tab" data-page="${tab.page}"${target}>${tab.label}</a>`;
         })
         .join("");
 
