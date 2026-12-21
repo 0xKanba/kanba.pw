@@ -170,3 +170,10 @@ html,body{
   .qr-app{width:calc(100% - 16px)}
   .camera-switch{padding-inline:7px;font-size:10px}
 }
+
+/* Camera visibility and mobile video reliability */
+.camera-switch-row{display:flex!important;width:100%;min-width:0;justify-content:stretch}
+.camera-switch:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;width:100%;min-height:46px;align-items:center;justify-content:center;gap:9px;background:var(--site-surface);color:var(--qr-accent);border:1px solid var(--qr-accent);border-radius:11px;font-size:12px;font-weight:850;cursor:pointer}
+.camera-switch[hidden]{display:none!important}
+.camera-frame video{width:100%;height:auto;min-height:210px;max-height:58dvh;object-fit:contain;background:#080b10}
+@media(max-width:520px){.camera-switch-row{padding:10px 0 5px}.camera-switch:not([hidden]){min-height:48px;font-size:13px}.camera-frame video{min-height:220px}}
