@@ -113,10 +113,14 @@ async function startCamera(facing){
  await waitForCameraFrame(generation);
  if(generation!==cameraGeneration)throw new Error("Camera start cancelled");
  const track=cameraVideo.srcObject?.getVideoTracks?.()[0];
- const actual=track?.getSettings?.().facingMode;
- if(facing==="environment"&&actual==="user")throw new Error("Rear camera was not selected");
+ const settings=track?.getSettings?.()||{};
+ const actual=settings.facingMode;
  state.cameraDevices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
- state.cameraDeviceIndex=state.cameraDevices.findIndex(d=>d.deviceId===track?.getSettings?.().deviceId);
+ state.cameraDeviceIndex=state.cameraDevices.findIndex(d=>d.deviceId===settings.deviceId);
+ const activeLabel=state.cameraDevices[state.cameraDeviceIndex]?.label||"";
+ const labelSaysFront=/front|user|facetime/i.test(activeLabel);
+ const labelSaysRear=/back|rear|environment|world/i.test(activeLabel);
+ if((actual==="user"&&facing==="environment")||(actual==="environment"&&facing==="user")||(facing==="environment"&&labelSaysFront)||(facing==="user"&&labelSaysRear))throw new Error("Requested camera was not selected");
  $("camera-status").textContent=cameraText("point");
  updateCameraSwitchLabel();
 }
