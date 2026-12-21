@@ -17,3 +17,8 @@ html[data-theme="dark"] body{color-scheme:dark}html[data-theme="light"] body{col
 .kanba-footer-copy{text-align:center;color:var(--site-fg);font-size:.69rem;font-weight:650;opacity:.82}.kanba-footer-welcome{text-align:center;margin-top:9px;color:var(--primary,var(--ff-accent,#ff8800));font-size:.78rem;font-weight:800;letter-spacing:.08em}
 @media(max-width:560px){.kanba-theme-control{top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:36px;padding:0 11px;font-size:11px}.site-tools .kanba-theme-control.in-toolbar{min-height:37px}.kanba-footer{padding-top:16px}.kanba-footer-tabs{gap:5px 7px}.kanba-footer-link{font-size:.72rem;padding:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Shared theme control belongs beside WELCOME in the footer, never floating over page content. */
+.kanba-theme-control{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;z-index:2;min-height:34px;padding:0 12px;font-size:11px;box-shadow:none}
+.kanba-footer-welcome{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;text-align:center}
+.kanba-footer-welcome .kanba-theme-control.in-footer{position:relative!important;inset:auto!important;transform:none}
+@media(max-width:560px){.kanba-theme-control{position:relative!important;inset:auto!important;min-height:34px}.kanba-footer-welcome{gap:8px}}
