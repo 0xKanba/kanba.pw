@@ -263,11 +263,48 @@ function applyLanguage(){
 function localizeFragment(root){root.querySelectorAll("svg use[href]").forEach(el=>{const h=el.getAttribute("href");if(h&&h.includes("icons.svg"))el.setAttribute("href","./assets/icons.svg"+h.slice(h.indexOf("#")));});root.querySelectorAll("a[href]").forEach(a=>{const raw=a.getAttribute("href");if(!raw)return;try{const u=new URL(raw,location.href);if(u.pathname.endsWith("/rules")||u.pathname==="/rules"){a.dataset.localPlan=u.searchParams.get("plan")||"";a.dataset.localSize=u.searchParams.get("size")||"";a.href="#";a.removeAttribute("wire:navigate.preserve-scroll");}else if(u.hostname==="finotivefunding.com"&&u.pathname.includes("/images/"))a.href="#";}catch{}});}
 function wireAccordions(root){root.querySelectorAll(".group\\/row").forEach(row=>{const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(!button||!panel||button.dataset.ffBound)return;button.dataset.ffBound="1";const open=location.hash&&row.id===decodeURIComponent(location.hash.slice(1));row.dataset.open=String(!!open);panel.hidden=!open;button.setAttribute("aria-expanded",String(!!open));button.addEventListener("click",()=>{const next=row.dataset.open!=="true";row.dataset.open=String(next);panel.hidden=!next;button.setAttribute("aria-expanded",String(next));});});}
 function wireTabs(root){root.querySelectorAll('[role="tablist"]').forEach(list=>{if(list.dataset.ffBound)return;list.dataset.ffBound="1";const buttons=[...list.querySelectorAll('[role="tab"]')],panels=[...root.querySelectorAll("[x-show]")].filter(el=>["strike","removed","recoverable"].some(t=>(el.getAttribute("x-show")||"").includes(t)));if(!buttons.length||!panels.length)return;const activate=value=>{buttons.forEach(b=>{const m=(b.getAttribute("x-on:click")||"").match(/tab\s*=\s*'([^']+)'/);b.setAttribute("aria-selected",String(m?m[1]===value:b.textContent.toLowerCase().includes(value)));});panels.forEach(p=>p.hidden=!(p.getAttribute("x-show")||"").includes("'"+value+"'"));};buttons.forEach(b=>{const m=(b.getAttribute("x-on:click")||"").match(/tab\s*=\s*'([^']+)'/);if(m)b.addEventListener("click",()=>activate(m[1]));});const selected=buttons.find(b=>b.getAttribute("aria-selected")==="true"),m=selected&&(selected.getAttribute("x-on:click")||"").match(/tab\s*=\s*'([^']+)'/);activate(m?m[1]:"strike");});}
-async function load(plan,size,{push=true,hash=""}={}){if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan];size=sizes.includes(Number(size))?Number(size):(sizes.includes(5000)?5000:sizes[0]);const id=++requestId,key=plan+"/"+size;rules.setAttribute("aria-busy","true");try{let fragment=cache.get(key);if(!fragment){const response=await fetch("./data/"+encodeURIComponent(plan)+"/"+size+".html",{cache:"force-cache"});if(!response.ok)throw Error("HTTP "+response.status);const doc=new DOMParser().parseFromString(await response.text(),"text/html");localizeFragment(doc.body);fragment=doc.body;cache.set(key,fragment);}if(id!==requestId)return;const content=document.createDocumentFragment();[...fragment.childNodes].forEach(n=>content.append(n.cloneNode(true)));rules.classList.add("is-swapping");rules.replaceChildren(content);current={plan,size};wireAccordions(rules);wireTabs(rules);rules.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(a=>{if(a.name.startsWith("x-")||a.name.startsWith("wire:"))el.removeAttribute(a.name);}));registerLanguageNodes(rules);applyLanguage();const url=new URL(location.href);url.searchParams.set("plan",plan);url.searchParams.set("size",String(size));if(push)history.pushState({plan,size},"",url.pathname+url.search+(hash||""));else history.replaceState({plan,size},"",url.pathname+url.search+(hash||""));if(hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({block:"start",behavior:"smooth"}));requestAnimationFrame(()=>rules.classList.remove("is-swapping"));}catch(error){console.error("FFMT5 rules load failed:",error);if(!rules.children.length)rules.textContent=language==="ar"?"تعذّر تحميل ملف القواعد. تحقق من ملفات البيانات المحلية.":"Unable to load this rules file. Check the local data directory.";}finally{if(id===requestId)rules.setAttribute("aria-busy","false");}}
+const persistentCacheName="ffmt5-rules-v2";
+const pageTextCache=new Map();
+async function readRuleFile(key,url){
+ if(pageTextCache.has(key))return pageTextCache.get(key);
+ let textValue=null;
+ if("caches" in window){
+  try{
+   const store=await caches.open(persistentCacheName);
+   const saved=await store.match(url);
+   if(saved)textValue=await saved.text();
+  }catch(error){console.warn("FFMT5 local cache read:",error);}
+ }
+ if(textValue===null){
+  const response=await fetch(url,{cache:"force-cache"});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  textValue=await response.text();
+  if("caches" in window){
+   try{const store=await caches.open(persistentCacheName);await store.put(url,new Response(textValue,{headers:{"Content-Type":"text/html; charset=utf-8"}}));}catch(error){console.warn("FFMT5 local cache write:",error);}
+  }
+ }
+ pageTextCache.set(key,textValue);
+ return textValue;
+}
+async function warmLocalRules(){
+ const jobs=[];
+ for(const [plan,sizes] of Object.entries(sizesByPlan))for(const size of sizes)jobs.push({key:plan+"/"+size,url:new URL("./data/"+encodeURIComponent(plan)+"/"+size+".html",location.href).href});
+ let cursor=0;
+ const worker=async()=>{
+  while(cursor<jobs.length){
+   const job=jobs[cursor++];
+   if(pageTextCache.has(job.key))continue;
+   try{await readRuleFile(job.key,job.url);}catch(error){console.warn("FFMT5 preload skipped:",job.key,error);}
+  }
+ };
+ await Promise.all([worker(),worker(),worker()]);
+}
+async function load(plan,size,{push=true,hash=""}={}){if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan];size=sizes.includes(Number(size))?Number(size):(sizes.includes(5000)?5000:sizes[0]);const id=++requestId,key=plan+"/"+size,url="./data/"+encodeURIComponent(plan)+"/"+size+".html";rules.setAttribute("aria-busy","true");try{let fragment=cache.get(key);if(!fragment){const html=await readRuleFile(key,new URL(url,location.href).href);const doc=new DOMParser().parseFromString(html,"text/html");localizeFragment(doc.body);doc.body.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(a=>{if(a.name.startsWith("x-")||a.name.startsWith("wire:"))el.removeAttribute(a.name);}));fragment=doc.body;cache.set(key,fragment);}if(id!==requestId)return;const content=document.createDocumentFragment();content.append(fragment.cloneNode(true));rules.replaceChildren(content);current={plan,size};wireAccordions(rules);wireTabs(rules);registerLanguageNodes(rules);applyLanguage();const urlState=new URL(location.href);urlState.searchParams.set("plan",plan);urlState.searchParams.set("size",String(size));if(push)history.pushState({plan,size},"",urlState.pathname+urlState.search+(hash||""));else history.replaceState({plan,size},"",urlState.pathname+urlState.search+(hash||""));if(hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({block:"start",behavior:"auto"}));}catch(error){console.error("FFMT5 rules load failed:",error);if(!rules.children.length)rules.textContent=language==="ar"?"تعذّر تحميل ملف القواعد. تحقق من ملفات البيانات المحلية.":"Unable to load this rules file. Check the local data directory.";}finally{if(id===requestId)rules.setAttribute("aria-busy","false");}}
+
 rules.addEventListener("click",event=>{const link=event.target.closest("a[data-local-plan],a[href]");if(!link)return;if(link.dataset.localPlan){event.preventDefault();load(link.dataset.localPlan,link.dataset.localSize?Number(link.dataset.localSize):current.size,{hash:"#rules"});return;}const href=link.getAttribute("href")||"";if(href.startsWith("#")&&href.length>1&&!link.closest('[role="tablist"]')){const target=rules.querySelector(href);if(target){event.preventDefault();target.scrollIntoView({behavior:"smooth",block:"start"});history.replaceState({...current},"",location.pathname+location.search+href);}}});
 langBtn.addEventListener("click",()=>{language=language==="en"?"ar":"en";localStorage.setItem("ffmt5-language",language);applyLanguage();});
 themeBtn.addEventListener("click",()=>{theme=theme==="auto"?"light":theme==="light"?"dark":"auto";localStorage.setItem("ffmt5-theme",theme);applyTheme();});
 media.addEventListener?.("change",()=>{if(theme==="auto")applyTheme();});
 window.addEventListener("popstate",()=>{const u=new URL(location.href);load(u.searchParams.get("plan")||"two-step-solo-fx",Number(u.searchParams.get("size"))||5000,{push:false,hash:u.hash});});
-applyTheme();applyLanguage();const initial=new URL(location.href);load(initial.searchParams.get("plan")||"two-step-solo-fx",Number(initial.searchParams.get("size"))||5000,{push:false,hash:initial.hash});
+applyTheme();applyLanguage();const initial=new URL(location.href);load(initial.searchParams.get("plan")||"two-step-solo-fx",Number(initial.searchParams.get("size"))||5000,{push:false,hash:initial.hash});if("requestIdleCallback" in window)requestIdleCallback(()=>warmLocalRules(),{timeout:2500});else setTimeout(()=>warmLocalRules(),1200);
 })();
