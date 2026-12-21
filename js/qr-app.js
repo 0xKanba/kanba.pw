@@ -37,16 +37,24 @@ $("download-qr").addEventListener("click",async()=>{const canvas=composedCanvas(
 $("copy-content").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.text);notify("copied")}catch{notify("copyFailed")}});
 
 const cameraPanel=$("camera-panel"),cameraVideo=$("camera-video"),cameraButton=$("open-camera"),cameraSwitch=$("switch-camera");
+function updateCameraSwitchLabel(){
+ const label=cameraSwitch.querySelector("[data-i18n]");
+ const next=state.cameraFacing==="environment"?"front":"back";
+ const text=state.lang==="ar"?(next==="front"?"الكاميرا الأمامية":"الكاميرا الخلفية"):(next==="front"?"Front camera":"Back camera");
+ if(label)label.textContent=text;
+ cameraSwitch.setAttribute("aria-label",text);
+ cameraSwitch.hidden=false;
+}
 function stopCamera(hide=true){
  try{if(state.cameraControls&&typeof state.cameraControls.stop==="function")state.cameraControls.stop()}catch{}
  try{if(state.cameraReader&&typeof state.cameraReader.reset==="function")state.cameraReader.reset()}catch{}
  state.cameraControls=null;
  state.cameraReader=null;
  try{if(cameraVideo.srcObject)cameraVideo.srcObject.getTracks().forEach(track=>track.stop())}catch{}
+ cameraVideo.pause();
  cameraVideo.srcObject=null;
- if(hide)cameraPanel.hidden=true;
+ if(hide){cameraPanel.hidden=true;cameraSwitch.hidden=true}
  cameraButton.disabled=false;
- cameraSwitch.hidden=true;
 }
 function displayDecoded(value){
  state.decoded=value;
@@ -67,60 +75,102 @@ function chooseCameraIndex(devices,preferBack=true){
  }
  return Math.min(state.cameraDeviceIndex,devices.length-1);
 }
-async function startCamera(deviceId=null,initial=false){
+async function startCamera(deviceId=null,initial=false,facing=state.cameraFacing){
  const hints=new Map();
  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]);
  if(ZXing.DecodeHintType.ALSO_INVERTED)hints.set(ZXing.DecodeHintType.ALSO_INVERTED,true);
  state.cameraReader=new ZXing.BrowserMultiFormatReader(hints,250);
- const constraints=deviceId
-  ?{audio:false,video:{deviceId:{exact:deviceId}}}
-  :{audio:false,video:{facingMode:{ideal:"environment"}}};
- state.cameraControls=await state.cameraReader.decodeFromConstraints(
-  constraints,cameraVideo,
-  (result,error)=>{
+ cameraVideo.autoplay=true;
+ cameraVideo.muted=true;
+ cameraVideo.playsInline=true;
+ const video=deviceId
+  ?{deviceId:{exact:deviceId}}
+  :{facingMode:{exact:facing}};
+ try{
+  state.cameraControls=await state.cameraReader.decodeFromConstraints({audio:false,video},cameraVideo,(result)=>{
    if(result&&result.getText){
     const value=result.getText();
     stopCamera(true);
     displayDecoded(value);
    }
-  }
- );
- if(cameraVideo.srcObject)await cameraVideo.play().catch(()=>{});
+  });
+ }catch(error){
+  if(deviceId)throw error;
+  state.cameraControls=await state.cameraReader.decodeFromConstraints(
+   {audio:false,video:{facingMode:{ideal:facing}}},cameraVideo,
+   (result)=>{
+    if(result&&result.getText){
+     const value=result.getText();
+     stopCamera(true);
+     displayDecoded(value);
+    }
+   }
+  );
+ }
+ state.cameraFacing=facing;
+ if(cameraVideo.srcObject){
+  try{await cameraVideo.play()}catch{}
+ }
  if(initial){
   try{
-   const devices=await navigator.mediaDevices.enumerateDevices();
-   state.cameraDevices=devices.filter(d=>d.kind==="videoinput");
+   state.cameraDevices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
    const activeId=cameraVideo.srcObject?.getVideoTracks?.()[0]?.getSettings?.().deviceId;
    const activeIndex=state.cameraDevices.findIndex(d=>d.deviceId===activeId);
    const backIndex=state.cameraDevices.findIndex(d=>/back|rear|environment|world/i.test(d.label||""));
-   state.cameraDeviceIndex=backIndex>=0?backIndex:(activeIndex>=0?activeIndex:chooseCameraIndex(state.cameraDevices,true));
+   state.cameraDeviceIndex=activeIndex>=0?activeIndex:chooseCameraIndex(state.cameraDevices,true);
    if(backIndex>=0&&activeIndex>=0&&backIndex!==activeIndex){
     const backId=state.cameraDevices[backIndex].deviceId;
     stopCamera(false);
-    await startCamera(backId,false);
+    await startCamera(backId,false,"environment");
+    state.cameraDeviceIndex=backIndex;
    }
-   if(state.cameraDevices.length>1)cameraSwitch.hidden=false;
-  }catch{}
+  }catch(error){
+   // Keep the already-started stream if device enumeration or preferred-camera
+   // selection is unavailable on this browser.
+  }
  }
  $("camera-status").textContent=t("cameraPoint");
+ updateCameraSwitchLabel();
 }
 $("close-camera").addEventListener("click",()=>stopCamera(true));
 cameraSwitch.addEventListener("click",async()=>{
- if(state.cameraDevices.length<2||!state.cameraControls)return;
- const previous=state.cameraDeviceIndex;
- state.cameraDeviceIndex=(previous+1)%state.cameraDevices.length;
+ if(!state.cameraControls||cameraSwitch.disabled)return;
+ const previousFacing=state.cameraFacing;
+ const previousIndex=state.cameraDeviceIndex;
+ const activeId=cameraVideo.srcObject?.getVideoTracks?.()[0]?.getSettings?.().deviceId;
+ let nextIndex=-1,nextDeviceId=null,nextFacing=previousFacing==="environment"?"user":"environment";
+ if(state.cameraDevices.length>1){
+  nextIndex=(previousIndex+1)%state.cameraDevices.length;
+  nextDeviceId=state.cameraDevices[nextIndex]?.deviceId||null;
+  if(nextDeviceId===activeId)nextDeviceId=null;
+ }
  cameraSwitch.disabled=true;
  $("camera-status").textContent=t("cameraStarting");
  try{
   stopCamera(false);
-  await startCamera(state.cameraDevices[state.cameraDeviceIndex].deviceId,false);
-  cameraSwitch.hidden=state.cameraDevices.length<2;
+  if(nextDeviceId){
+   await startCamera(nextDeviceId,false,nextFacing);
+   state.cameraDeviceIndex=nextIndex;
+  }else{
+   await startCamera(null,false,nextFacing);
+   state.cameraDeviceIndex=0;
+  }
  }catch(error){
-  state.cameraDeviceIndex=previous;
+  state.cameraFacing=previousFacing;
+  state.cameraDeviceIndex=previousIndex;
   stopCamera(false);
-  try{await startCamera(state.cameraDevices[previous].deviceId,false)}catch{stopCamera(true);say("read-message",t("cameraSwitchFailed"))}
- }finally{cameraSwitch.disabled=false}
+  try{
+   if(activeId)await startCamera(activeId,false,previousFacing);
+   else await startCamera(null,false,previousFacing);
+  }catch{
+   stopCamera(true);
+   say("read-message",t("cameraSwitchFailed"));
+  }
+ }finally{
+  cameraSwitch.disabled=false;
+  if(state.cameraControls)updateCameraSwitchLabel();
+ }
 });
 cameraButton.addEventListener("click",async()=>{
  if(state.busy||state.cameraControls)return;
@@ -133,7 +183,8 @@ cameraButton.addEventListener("click",async()=>{
  try{
   state.cameraDevices=[];
   state.cameraDeviceIndex=0;
-  await startCamera(null,true);
+  state.cameraFacing="environment";
+  await startCamera(null,true,"environment");
  }catch(error){
   stopCamera(true);
   const name=error&&error.name||"";
