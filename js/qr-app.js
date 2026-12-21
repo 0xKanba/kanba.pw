@@ -38,8 +38,10 @@ $("copy-content").addEventListener("click",async()=>{try{await navigator.clipboa
 
 const cameraPanel=$("camera-panel"),cameraVideo=$("camera-video"),cameraButton=$("open-camera");
 function stopCamera(){
-try{if(state.cameraControls)state.cameraControls.stop()}catch{}
+try{if(state.cameraControls&&typeof state.cameraControls.stop==="function")state.cameraControls.stop()}catch{}
+try{if(state.cameraReader&&typeof state.cameraReader.reset==="function")state.cameraReader.reset()}catch{}
 state.cameraControls=null;
+state.cameraReader=null;
 try{if(cameraVideo.srcObject)cameraVideo.srcObject.getTracks().forEach(track=>track.stop())}catch{}
 cameraVideo.srcObject=null;
 cameraPanel.hidden=true;
