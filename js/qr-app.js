@@ -1,10 +1,10 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
-const state={text:"",format:"png",picked:null,decoded:"",busy:false,lang:"en",originalCanvas:null,inverted:false};
+const state={text:"",format:"png",picked:null,decoded:"",busy:false,lang:"en",originalCanvas:null,inverted:false,cameraControls:null,cameraReader:null};
 const content=$("qr-content"),output=$("qr-output"),captionInput=$("qr-caption"),fileTitle=$("file-title"),caption=$("preview-caption"),toast=$("qr-toast");
 const dict={
-en:{createTab:"Create",readTab:"Scan image",contentTitle:"QR content",clear:"Clear",contentLabel:"Text or URL",contentPlaceholder:"Enter text or a link…",link:"Link",email:"Email",phone:"Phone",generate:"Generate QR",yourQr:"Your QR code",captionLabel:"Text below QR (optional)",captionPlaceholder:"e.g. Store website",filenameLabel:"File name",filenamePlaceholder:"qr-code",invertColors:"Invert colors",format:"Format",downloadImage:"Download image",copyContent:"Copy content",scanTitle:"Scan QR image",uploadTitle:"Choose or drop an image",scanButton:"Scan QR",scanResult:"Scanned content",decodedPlaceholder:"The result will appear here…",copyText:"Copy text",downloadText:"Download TXT",ready:"Ready",creating:"Creating…",created:"Created",scanning:"Scanning…",scanned:"Scanned",notScanned:"Not scanned",empty:"Enter text or a link first.",tooLong:"Content is too long.",libCreate:"QR generator did not load.",createFailed:"Could not create QR code.",downloadFirst:"Create a QR code first.",downloadFailed:"Could not prepare the file.",copied:"Copied",copyFailed:"Could not copy.",invalidFile:"Unsupported file type.",largeFile:"Image exceeds 15 MB.",svgInvalid:"Invalid SVG file.",svgUnsafe:"SVG contains unsafe elements.",libScan:"QR scanner did not load.",notFound:"No clear QR code found in the image.",scanFailed:"Could not scan the image.",scanSuccess:"QR content extracted.",copyUnavailable:"Clipboard is unavailable.",filename:"qr-code",txtName:"qr-result.txt"},
-ar:{createTab:"إنشاء",readTab:"قراءة صورة",contentTitle:"محتوى QR",clear:"مسح",contentLabel:"نص أو رابط",contentPlaceholder:"اكتب نصًا أو رابطًا…",link:"رابط",email:"بريد",phone:"هاتف",generate:"إنشاء QR",yourQr:"رمز QR",captionLabel:"عنوان أسفل الرمز (اختياري)",captionPlaceholder:"مثال: موقع المتجر",filenameLabel:"اسم الملف",filenamePlaceholder:"qr-code",invertColors:"عكس الألوان",format:"الصيغة",downloadImage:"تنزيل الصورة",copyContent:"نسخ المحتوى",scanTitle:"قراءة صورة QR",uploadTitle:"اختر صورة أو اسحبها هنا",scanButton:"قراءة الرمز",scanResult:"المحتوى المستخرج",decodedPlaceholder:"ستظهر النتيجة هنا…",copyText:"نسخ النص",downloadText:"تنزيل TXT",ready:"جاهز",creating:"جارٍ الإنشاء…",created:"تم الإنشاء",scanning:"جارٍ الفحص…",scanned:"تمت القراءة",notScanned:"لم تتم القراءة",empty:"اكتب نصًا أو رابطًا أولًا.",tooLong:"المحتوى أطول من الحد المسموح.",libCreate:"لم يتم تحميل مكتبة إنشاء QR.",createFailed:"تعذر إنشاء الرمز.",downloadFirst:"أنشئ رمز QR أولًا.",downloadFailed:"تعذر تجهيز الملف.",copied:"تم النسخ",copyFailed:"تعذر النسخ.",invalidFile:"نوع الملف غير مدعوم.",largeFile:"حجم الصورة يتجاوز 15MB.",svgInvalid:"ملف SVG غير صالح.",svgUnsafe:"ملف SVG يحتوي على عناصر غير آمنة.",libScan:"لم يتم تحميل مكتبة قراءة QR.",notFound:"لم يتم العثور على رمز QR واضح.",scanFailed:"تعذرت قراءة الصورة.",scanSuccess:"تم استخراج محتوى QR.",copyUnavailable:"النسخ غير متاح.",filename:"qr-code",txtName:"qr-result.txt"}
+en:{createTab:"Create",readTab:"Scan image",openCamera:"Open camera",closeCamera:"Close camera",cameraPoint:"Point the camera at a QR code",cameraStarting:"Starting camera…",cameraDenied:"Camera permission was denied. Allow camera access in browser settings.",cameraUnavailable:"No camera is available on this device.",cameraSecure:"Camera access requires a secure HTTPS connection.",cameraFailed:"Could not start the camera.",contentTitle:"QR content",clear:"Clear",contentLabel:"Text or URL",contentPlaceholder:"Enter text or a link…",link:"Link",email:"Email",phone:"Phone",generate:"Generate QR",yourQr:"Your QR code",captionLabel:"Text below QR (optional)",captionPlaceholder:"e.g. Store website",filenameLabel:"File name",filenamePlaceholder:"qr-code",invertColors:"Invert colors",format:"Format",downloadImage:"Download image",copyContent:"Copy content",scanTitle:"Scan QR image",uploadTitle:"Choose or drop an image",scanButton:"Scan QR",scanResult:"Scanned content",decodedPlaceholder:"The result will appear here…",copyText:"Copy text",downloadText:"Download TXT",ready:"Ready",creating:"Creating…",created:"Created",scanning:"Scanning…",scanned:"Scanned",notScanned:"Not scanned",empty:"Enter text or a link first.",tooLong:"Content is too long.",libCreate:"QR generator did not load.",createFailed:"Could not create QR code.",downloadFirst:"Create a QR code first.",downloadFailed:"Could not prepare the file.",copied:"Copied",copyFailed:"Could not copy.",invalidFile:"Unsupported file type.",largeFile:"Image exceeds 15 MB.",svgInvalid:"Invalid SVG file.",svgUnsafe:"SVG contains unsafe elements.",libScan:"QR scanner did not load.",notFound:"No clear QR code found in the image.",scanFailed:"Could not scan the image.",scanSuccess:"QR content extracted.",copyUnavailable:"Clipboard is unavailable.",filename:"qr-code",txtName:"qr-result.txt"},
+ar:{createTab:"إنشاء",readTab:"قراءة صورة",openCamera:"فتح الكاميرا",closeCamera:"إغلاق الكاميرا",cameraPoint:"وجّه الكاميرا نحو رمز QR",cameraStarting:"جارٍ تشغيل الكاميرا…",cameraDenied:"تم رفض إذن الكاميرا. اسمح بالوصول إليها من إعدادات المتصفح.",cameraUnavailable:"لا توجد كاميرا متاحة على هذا الجهاز.",cameraSecure:"يتطلب الوصول إلى الكاميرا اتصال HTTPS آمنًا.",cameraFailed:"تعذر تشغيل الكاميرا.",contentTitle:"محتوى QR",clear:"مسح",contentLabel:"نص أو رابط",contentPlaceholder:"اكتب نصًا أو رابطًا…",link:"رابط",email:"بريد",phone:"هاتف",generate:"إنشاء QR",yourQr:"رمز QR",captionLabel:"عنوان أسفل الرمز (اختياري)",captionPlaceholder:"مثال: موقع المتجر",filenameLabel:"اسم الملف",filenamePlaceholder:"qr-code",invertColors:"عكس الألوان",format:"الصيغة",downloadImage:"تنزيل الصورة",copyContent:"نسخ المحتوى",scanTitle:"قراءة صورة QR",uploadTitle:"اختر صورة أو اسحبها هنا",scanButton:"قراءة الرمز",scanResult:"المحتوى المستخرج",decodedPlaceholder:"ستظهر النتيجة هنا…",copyText:"نسخ النص",downloadText:"تنزيل TXT",ready:"جاهز",creating:"جارٍ الإنشاء…",created:"تم الإنشاء",scanning:"جارٍ الفحص…",scanned:"تمت القراءة",notScanned:"لم تتم القراءة",empty:"اكتب نصًا أو رابطًا أولًا.",tooLong:"المحتوى أطول من الحد المسموح.",libCreate:"لم يتم تحميل مكتبة إنشاء QR.",createFailed:"تعذر إنشاء الرمز.",downloadFirst:"أنشئ رمز QR أولًا.",downloadFailed:"تعذر تجهيز الملف.",copied:"تم النسخ",copyFailed:"تعذر النسخ.",invalidFile:"نوع الملف غير مدعوم.",largeFile:"حجم الصورة يتجاوز 15MB.",svgInvalid:"ملف SVG غير صالح.",svgUnsafe:"ملف SVG يحتوي على عناصر غير آمنة.",libScan:"لم يتم تحميل مكتبة قراءة QR.",notFound:"لم يتم العثور على رمز QR واضح.",scanFailed:"تعذرت قراءة الصورة.",scanSuccess:"تم استخراج محتوى QR.",copyUnavailable:"النسخ غير متاح.",filename:"qr-code",txtName:"qr-result.txt"}
 };
 const t=k=>dict[state.lang][k]||k;
 function say(id,msg){$(id).textContent=msg||""}
@@ -35,13 +35,71 @@ function composedCanvas(){const source=currentCanvas();if(!source)return null;co
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 $("download-qr").addEventListener("click",async()=>{const canvas=composedCanvas();if(!canvas){notify("downloadFirst");return}const name=cleanName(fileTitle.value,t("filename"))+"."+state.format;let blob;if(state.format==="png")blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));else{const png=canvas.toDataURL("image/png");const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+canvas.width+'" height="'+canvas.height+'" viewBox="0 0 '+canvas.width+' '+canvas.height+'"><image href="'+png+'" width="'+canvas.width+'" height="'+canvas.height+'"/></svg>';blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"})}if(!blob){notify("downloadFailed");return}downloadBlob(blob,name)});
 $("copy-content").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.text);notify("copied")}catch{notify("copyFailed")}});
+
+const cameraPanel=$("camera-panel"),cameraVideo=$("camera-video"),cameraButton=$("open-camera");
+function stopCamera(){
+try{if(state.cameraControls)state.cameraControls.stop()}catch{}
+state.cameraControls=null;
+try{if(cameraVideo.srcObject)cameraVideo.srcObject.getTracks().forEach(track=>track.stop())}catch{}
+cameraVideo.srcObject=null;
+cameraPanel.hidden=true;
+cameraButton.disabled=false;
+}
+function displayDecoded(value){
+state.decoded=value;
+$("decoded-text").value=value;
+try{localStorage.setItem("kanba.scan",value)}catch{}
+$("copy-decoded").disabled=false;
+$("download-text").disabled=false;
+$("read-result").hidden=false;
+setStatus("scanned");
+notify("scanSuccess");
+scrollTo($("read-result"));
+}
+$("close-camera").addEventListener("click",stopCamera);
+cameraButton.addEventListener("click",async()=>{
+ if(state.busy||state.cameraControls)return;
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("read-message",t("cameraSecure"));return}
+ if(!window.ZXing||!ZXing.BrowserMultiFormatReader){say("read-message",t("libScan"));return}
+ cameraButton.disabled=true;
+ $("camera-status").textContent=t("cameraStarting");
+ cameraPanel.hidden=false;
+ say("read-message","");
+ try{
+  const hints=new Map();
+  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE]);
+  if(ZXing.DecodeHintType.ALSO_INVERTED)hints.set(ZXing.DecodeHintType.ALSO_INVERTED,true);
+  state.cameraReader=new ZXing.BrowserMultiFormatReader(hints,250);
+  state.cameraControls=await state.cameraReader.decodeFromConstraints(
+   {audio:false,video:{facingMode:{ideal:"environment"}}},
+   cameraVideo,
+   (result,error)=>{
+    if(result&&result.getText){
+     const value=result.getText();
+     stopCamera();
+     displayDecoded(value);
+    }
+   }
+  );
+  if(cameraVideo.srcObject)await cameraVideo.play().catch(()=>{});
+  $("camera-status").textContent=t("cameraPoint");
+ }catch(error){
+  stopCamera();
+  const name=error&&error.name||"";
+  const message=name==="NotAllowedError"||name==="PermissionDeniedError"?t("cameraDenied"):
+   name==="NotFoundError"||name==="DevicesNotFoundError"?t("cameraUnavailable"):t("cameraFailed");
+  say("read-message",message);
+ }
+});
+
 const fileInput=$("qr-file"),zone=$("upload-zone");
 function chooseFile(file){if(!file)return;const allowed=/\.(png|jpe?g|webp|svg)$/i.test(file.name)||/^image\/(png|jpeg|webp|svg\+xml)$/i.test(file.type);if(!allowed){say("read-message",t("invalidFile"));return}if(file.size>15*1024*1024){say("read-message",t("largeFile"));return}state.picked=file;$("picked-file").hidden=false;$("picked-file").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";$("read-qr").disabled=false;say("read-message","")}
 fileInput.addEventListener("change",()=>chooseFile(fileInput.files&&fileInput.files[0]));
 ["dragenter","dragover"].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.add("dragging")}));
 ["dragleave","drop"].forEach(n=>zone.addEventListener(n,e=>{e.preventDefault();zone.classList.remove("dragging")}));
 zone.addEventListener("drop",e=>chooseFile(e.dataTransfer.files&&e.dataTransfer.files[0]));
-$("clear-file").addEventListener("click",()=>{fileInput.value="";state.picked=null;$("picked-file").hidden=true;$("read-qr").disabled=true;$("read-result").hidden=true;say("read-message","")});
+$("clear-file").addEventListener("click",()=>{stopCamera();fileInput.value="";state.picked=null;$("picked-file").hidden=true;$("read-qr").disabled=true;$("read-result").hidden=true;say("read-message","")});
 function loadImage(url){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url})}
 async function fileCanvas(file){let url;if(/\.svg$/i.test(file.name)||file.type==="image/svg+xml"){const text=await file.text();if(!/<svg[\s>]/i.test(text))throw Error(t("svgInvalid"));if(/<script|javascript:|<foreignObject/i.test(text))throw Error(t("svgUnsafe"));url=URL.createObjectURL(new Blob([text.replace(/<\?xml[^>]*\?>/i,"")],{type:"image/svg+xml"}))}else url=URL.createObjectURL(file);try{const im=await loadImage(url),scale=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale)),c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);return c}finally{URL.revokeObjectURL(url)}}
 function decodeCanvas(canvas){
@@ -99,7 +157,7 @@ if(result)return result;
 }
 return "";
 }
-$("read-qr").addEventListener("click",async()=>{if(!state.picked||state.busy)return;state.busy=true;$("read-qr").disabled=true;setStatus("scanning");say("read-message","");try{const c=await fileCanvas(state.picked),value=decodeCanvas(c);if(!value)throw Error(t("notFound"));state.decoded=value;$("decoded-text").value=value;try{localStorage.setItem("kanba.scan",value)}catch{}$("copy-decoded").disabled=false;$("download-text").disabled=false;$("read-result").hidden=false;setStatus("scanned");notify("scanSuccess");scrollTo($("read-result"))}catch(e){say("read-message",e.message||t("scanFailed"));setStatus("notScanned")}finally{state.busy=false;$("read-qr").disabled=!state.picked}});
+$("read-qr").addEventListener("click",async()=>{if(!state.picked||state.busy)return;state.busy=true;$("read-qr").disabled=true;setStatus("scanning");say("read-message","");try{const c=await fileCanvas(state.picked),value=decodeCanvas(c);if(!value)throw Error(t("notFound"));displayDecoded(value)}catch(e){say("read-message",e.message||t("scanFailed"));setStatus("notScanned")}finally{state.busy=false;$("read-qr").disabled=!state.picked}});
 $("copy-decoded").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(state.decoded);notify("copied")}catch{notify("copyFailed")}});
 $("download-text").addEventListener("click",()=>{if(state.decoded)downloadBlob(new Blob([state.decoded],{type:"text/plain;charset=utf-8"}),t("txtName"))});
 try{const previous=localStorage.getItem("kanba.scan")||"";if(previous){state.decoded=previous;$("decoded-text").value=previous;$("copy-decoded").disabled=false;$("download-text").disabled=false}}catch{}
