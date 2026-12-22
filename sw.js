@@ -3,7 +3,7 @@
  * Network-first for every same-origin GET request:
  * always prefer the latest deployed file, use cache only when offline.
  */
-const CACHE_VERSION = "kanba-36d920d51c65";
+const CACHE_VERSION = "kanba-4e2ea44727a1";
 const OFFLINE_CACHE = `${CACHE_VERSION}-offline`;
 
 self.addEventListener("install", (event) => {
