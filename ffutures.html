@@ -20,8 +20,9 @@
 </script>
 <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="stylesheet" href="/css/site-ui.css?v=4">
-<link rel="stylesheet" href="/css/finotive/1step.css?v=2">
-<link rel="stylesheet" href="/css/finotive/flex.css?v=2">
+<link rel="preload" href="/css/finotive/1step.css?v=3" as="style">
+<link rel="stylesheet" href="/css/finotive/1step.css?v=3">
+<link rel="stylesheet" href="/css/finotive/flex.css?v=3">
 </head>
 <body>
 <div class="page-shell">
@@ -48,7 +49,114 @@
 <div id="footer"></div>
 <script src="/js/common.js?v=41" defer></script>
 <script src="/js/finotive/1step.js?v=2" defer></script>
-<script src="/js/finotive/flex.js?v=2" defer></script>
-<script defer>(function(){var tabs=document.querySelectorAll("[data-finotive]"),one=document.getElementById("oneStepView"),flex=document.getElementById("flexView"),lang=document.getElementById("finotiveLanguage"),current="en";function applyLanguage(next){current=next==="ar"?"ar":"en";document.documentElement.lang=current;document.documentElement.dir=current==="ar"?"rtl":"ltr";document.body.classList.toggle("rtl",current==="ar");if(window.setFinotiveLanguage)window.setFinotiveLanguage(current);if(window.setFlexLanguage)window.setFlexLanguage(current);lang.textContent=current==="en"?"العربية":"English";lang.setAttribute("aria-label",current==="en"?"Switch to Arabic":"Switch to English")}lang.addEventListener("click",function(){applyLanguage(current==="en"?"ar":"en")});tabs.forEach(function(b){b.addEventListener("click",function(){var isFlex=b.dataset.finotive==="flex";one.hidden=isFlex;flex.hidden=!isFlex;tabs.forEach(function(x){var active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});applyLanguage(current);window.scrollTo({top:0,behavior:"smooth"})})});tabs.forEach(function(b){b.setAttribute("aria-pressed",String(b.classList.contains("active")))});applyLanguage("en")})();</script>
+<script>
+(function(){
+"use strict";
+const one=document.getElementById("oneStepView");
+const flex=document.getElementById("flexView");
+const langButton=document.getElementById("finotiveLanguage");
+const tabs=[...document.querySelectorAll("[data-finotive]")];
+let state={lang:"en",type:"1step"};
+let flexLoaded=false,flexLoading=null;
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function readUrl(){
+ const url=new URL(location.href);
+ return {lang:url.searchParams.get("lang")==="ar"?"ar":"en",type:url.searchParams.get("type")==="flex"?"flex":"1step"};
+}
+function writeUrl(push=true){
+ const url=new URL(location.href);
+ url.searchParams.set("lang",state.lang);
+ url.searchParams.set("type",state.type);
+ const next=url.pathname+url.search+url.hash;
+ if(push) history.pushState({finotive:true}, "", next);
+ else history.replaceState({finotive:true}, "", next);
+}
+function ensureFlex(){
+ if(flexLoaded)return Promise.resolve();
+ if(flexLoading)return flexLoading;
+ flex.classList.add("is-loading");
+ flexLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="/js/finotive/flex.js?v=3";
+  script.onload=()=>{flexLoaded=true;flex.classList.remove("is-loading");if(window.setFlexLanguage)window.setFlexLanguage(state.lang);resolve();};
+  script.onerror=()=>{flex.classList.remove("is-loading");flexLoading=null;reject(new Error("Flex script failed to load"));};
+  document.body.appendChild(script);
+ });
+ return flexLoading;
+}
+function apply(push=false){
+ document.documentElement.lang=state.lang;
+ document.documentElement.dir=state.lang==="ar"?"rtl":"ltr";
+ document.body.classList.toggle("rtl",state.lang==="ar");
+ one.hidden=state.type!=="1step";
+ flex.hidden=state.type!=="flex";
+ tabs.forEach(tab=>{
+  const active=tab.dataset.finotive===state.type;
+  tab.classList.toggle("active",active);
+  tab.setAttribute("aria-pressed",String(active));
+ });
+ langButton.textContent=state.lang==="en"?"العربية":"English";
+ langButton.setAttribute("aria-label",state.lang==="en"?"Switch to Arabic":"Switch to English");
+ if(window.setFinotiveLanguage && state.lang==="ar")window.setFinotiveLanguage("ar");
+ if(state.type==="flex"){
+  ensureFlex().catch(()=>{});
+ }else if(flexLoaded && window.setFlexLanguage && state.lang==="ar"){
+  window.setFlexLanguage("ar");
+ }
+ if(push)writeUrl(true);
+}
+function initReveal(){
+ const targets=document.querySelectorAll("#oneStepView .hero,#oneStepView .highlight,#oneStepView .section,#oneStepView .step,#flexView .hero,#flexView .metric,#flexView .section,#flexView .step");
+ targets.forEach(el=>{
+  if(el.classList.contains("finotive-reveal"))return;
+  el.classList.add("finotive-reveal");
+  if(reduced){el.classList.add("is-visible");return;}
+  revealObserver.observe(el);
+ });
+}
+const revealObserver=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}
+ });
+},{rootMargin:"0px 0px 100px 0px",threshold:0.04});
+const mutationObserver=new MutationObserver(initReveal);
+mutationObserver.observe(document.body,{childList:true,subtree:true});
+tabs.forEach(tab=>tab.addEventListener("click",()=>{
+ const next=tab.dataset.finotive;
+ if(next===state.type)return;
+ state.type=next;
+ state.type==="flex"&&ensureFlex().catch(()=>{});
+ apply(true);
+ window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+}));
+langButton.addEventListener("click",()=>{
+ state.lang=state.lang==="en"?"ar":"en";
+ apply(true);
+});
+window.addEventListener("popstate",()=>{
+ state=readUrl();
+ apply(false);
+});
+window.addEventListener("hashchange",()=>{
+ const id=decodeURIComponent(location.hash.slice(1));
+ if(id)requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"}));
+});
+document.addEventListener("click",event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(!link)return;
+ const id=decodeURIComponent(link.getAttribute("href").slice(1));
+ if(!id)return;
+ if(state.type==="flex" && !flexLoaded)ensureFlex().then(()=>requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:reduced?"auto":"smooth"}))).catch(()=>{});
+});
+state=readUrl();
+apply(false);
+if(state.type==="flex")ensureFlex().catch(()=>{});
+initReveal();
+if(location.hash){
+ const id=decodeURIComponent(location.hash.slice(1));
+ setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"auto",block:"start"}),80);
+}
+})();
+</script>
 </body>
 </html>
