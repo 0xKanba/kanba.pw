@@ -77,9 +77,23 @@ function ensureFlex(){
  flex.classList.add("is-loading");
  flexLoading=new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src="/js/finotive/flex.js?v=3";
-  script.onload=()=>{flexLoaded=true;flex.classList.remove("is-loading");if(window.setFlexLanguage)window.setFlexLanguage(state.lang);resolve();};
-  script.onerror=()=>{flex.classList.remove("is-loading");flexLoading=null;reject(new Error("Flex script failed to load"));};
+  script.src="/js/finotive/flex.js?v=4";
+  script.async=true;
+  script.onload=()=>{
+   flex.classList.remove("is-loading");
+   if(typeof window.setFlexLanguage!=="function"){
+    flex.innerHTML='<div class="section"><h2>تعذر تشغيل محتوى Flex</h2><p>تم تحميل الملف لكن لم يتم تشغيل واجهة Flex. أعد تحديث الصفحة بعد مسح ذاكرة التخزين المؤقت.</p></div>';
+    flexLoading=null;reject(new Error("Flex initializer is missing"));return;
+   }
+   flexLoaded=true;
+   window.setFlexLanguage(state.lang);
+   resolve();
+  };
+  script.onerror=()=>{
+   flex.classList.remove("is-loading");
+   flex.innerHTML='<div class="section"><h2>تعذر تحميل محتوى Flex</h2><p>فشل تحميل ملف Flex. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</p><button type="button" class="btn" onclick="location.reload()">إعادة المحاولة</button></div>';
+   flexLoading=null;reject(new Error("Flex script failed to load"));
+  };
   document.body.appendChild(script);
  });
  return flexLoading;
@@ -132,7 +146,6 @@ tabs.forEach(tab=>tab.addEventListener("click",()=>{
  const next=tab.dataset.finotive;
  if(next===state.type)return;
  state.type=next;
- state.type==="flex"&&ensureFlex().catch(()=>{});
  apply(true);
  window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
 }));
