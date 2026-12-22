@@ -25,10 +25,10 @@
 </head>
 <body>
 <div class="page-shell">
-<nav class="finotive-switch" aria-label="Finotive account type"><button type="button" class="finotive-tab" data-finotive="flex">FF Flex</button><button type="button" class="finotive-tab active" data-finotive="1step">FF 1-Step</button></nav>
+<div class="finotive-toolbar" role="group" aria-label="Finotive guide controls"><nav class="finotive-switch" aria-label="Finotive account type"><button type="button" class="finotive-tab" data-finotive="flex">FF Flex</button><button type="button" class="finotive-tab active" data-finotive="1step">FF 1-Step</button></nav><button type="button" id="finotiveLanguage" class="finotive-language">العربية</button></div>
 <div id="oneStepView">
 <header class="hero">
-  <div class="hero-top"><span class="eyebrow" id="eyebrow">FINOTIVE FUTURES · OFFICIAL RULES GUIDE</span><button id="languageToggle" class="lang-btn" type="button">العربية</button></div>
+  <div class="hero-top"><span class="eyebrow" id="eyebrow">FINOTIVE FUTURES · OFFICIAL RULES GUIDE</span></div>
   <h1 id="pageTitle">1-Step Challenge</h1>
   <p id="pageIntro">A practical, interactive guide to the Evaluation stage, Funded stage, drawdown limits and payout requirements.</p>
   <div class="hero-actions">
@@ -49,6 +49,6 @@
 <script src="/js/common.js?v=41" defer></script>
 <script src="/js/finotive/1step.js?v=1" defer></script>
 <script src="/js/finotive/flex.js?v=1" defer></script>
-<script defer>(function(){var tabs=document.querySelectorAll("[data-finotive]");var one=document.getElementById("oneStepView"),flex=document.getElementById("flexView");tabs.forEach(function(b){b.addEventListener("click",function(){var isFlex=b.dataset.finotive==="flex";one.hidden=isFlex;flex.hidden=!isFlex;tabs.forEach(function(x){var active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});window.scrollTo({top:0,behavior:"smooth"})})});tabs.forEach(function(b){b.setAttribute("aria-pressed",String(b.classList.contains("active")))})})();</script>
+<script defer>(function(){var tabs=document.querySelectorAll("[data-finotive]"),one=document.getElementById("oneStepView"),flex=document.getElementById("flexView"),lang=document.getElementById("finotiveLanguage"),current="en";function applyLanguage(next){current=next==="ar"?"ar":"en";document.documentElement.lang=current;document.documentElement.dir=current==="ar"?"rtl":"ltr";document.body.classList.toggle("rtl",current==="ar");if(window.setFinotiveLanguage)window.setFinotiveLanguage(current);if(window.setFlexLanguage)window.setFlexLanguage(current);lang.textContent=current==="en"?"العربية":"English";lang.setAttribute("aria-label",current==="en"?"Switch to Arabic":"Switch to English")}lang.addEventListener("click",function(){applyLanguage(current==="en"?"ar":"en")});tabs.forEach(function(b){b.addEventListener("click",function(){var isFlex=b.dataset.finotive==="flex";one.hidden=isFlex;flex.hidden=!isFlex;tabs.forEach(function(x){var active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});applyLanguage(current);window.scrollTo({top:0,behavior:"smooth"})})});tabs.forEach(function(b){b.setAttribute("aria-pressed",String(b.classList.contains("active")))});applyLanguage("en")})();</script>
 </body>
 </html>
