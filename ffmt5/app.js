@@ -334,7 +334,7 @@ function wireTabs(root){
    panels.forEach(panel=>{const visible=panel.dataset.ffShow===value;panel.hidden=!visible;panel.setAttribute("aria-hidden",String(!visible));if(panel===panelFor(value)){panel.setAttribute("role","tabpanel");const button=buttons.find(item=>item.dataset.ffTab===value);if(button){if(!button.id)button.id="ff-tab-"+value;panel.setAttribute("aria-labelledby",button.id);}}});
    scope._ffActivateTab=activate;if(scope===root)root._ffActivateTab=activate;
   };
-  const target=hashId()?document.getElementById(hashId()):null,requested=target&&root.contains(target)?(target.dataset.tab||target.closest(".group\\/row")?.dataset.tab||""):"",selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
+  const target=hashId()?document.getElementById(hashId()):null,requested=target&&root.contains(target)?(target.closest("[data-ff-show]")?.dataset.ffShow||target.dataset.tab||target.closest(".group\\/row")?.dataset.tab||""):"",selected=buttons.find(button=>button.getAttribute("aria-selected")==="true");
   activate(buttons.some(button=>button.dataset.ffTab===requested)?requested:(selected?.dataset.ffTab||buttons[0].dataset.ffTab));
   buttons.forEach((button,index)=>{
    button.addEventListener("click",()=>activate(button.dataset.ffTab));
@@ -344,7 +344,7 @@ function wireTabs(root){
 }
 function revealTarget(target){
  if(!target)return;
- const tab=target.dataset.tab||target.closest(".group\\/row")?.dataset.tab;
+ const tab=target.closest("[data-ff-show]")?.dataset.ffShow||target.dataset.tab||target.closest(".group\\/row")?.dataset.tab;
  if(tab){const scope=target.closest("[data-ff-tab-scope]");if(scope&&typeof scope._ffActivateTab==="function")scope._ffActivateTab(tab);else if(typeof rules._ffActivateTab==="function")rules._ffActivateTab(tab);}
  let row=target.closest(".group\\/row");
  while(row){const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(panel){row.dataset.open="true";panel.hidden=false;button?.setAttribute("aria-expanded","true");}row=row.parentElement?.closest(".group\\/row")||null;}
