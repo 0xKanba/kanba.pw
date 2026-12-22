@@ -99,7 +99,8 @@ function apply(push=false){
  langButton.setAttribute("aria-label",state.lang==="en"?"Switch to Arabic":"Switch to English");
  if(window.setFinotiveLanguage && renderedLang!==state.lang){window.setFinotiveLanguage(state.lang);}
  if(state.type==="flex"){
-  ensureFlex().catch(()=>{});
+  if(flexLoaded && window.setFlexLanguage)window.setFlexLanguage(state.lang);
+  else ensureFlex().catch(()=>{});
  }else if(flexLoaded && window.setFlexLanguage && renderedLang!==state.lang){
   window.setFlexLanguage(state.lang);
  }
