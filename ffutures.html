@@ -92,7 +92,7 @@ function ensureFlex(){
    showFlexError(title,detail+(error&&error.message?" ("+error.message+")":""));
    flexLoaded=false;flexLoading=null;reject(error||new Error(detail));
   };
-  script.src="/js/finotive/flex.js?v=6";script.async=true;
+  script.src="/js/finotive/flex.js?v=7";script.async=true;
   script.onload=()=>{
    if(settled)return;
    if(typeof window.setFlexLanguage!=="function"){fail("تعذر تشغيل محتوى Flex","تم تحميل الملف لكن دالة تشغيل الواجهة غير موجودة.");return;}
@@ -128,11 +128,15 @@ function apply(push=false){
  });
  langButton.textContent=state.lang==="en"?"العربية":"English";
  langButton.setAttribute("aria-label",state.lang==="en"?"Switch to Arabic":"Switch to English");
- if(window.setFinotiveLanguage && renderedLang!==state.lang){window.setFinotiveLanguage(state.lang);}
  if(state.type==="flex"){
-  if(flexLoaded && window.setFlexLanguage)setFlexLanguageSafe();
+  if(flexLoaded && typeof window.setFlexLanguage==="function")setFlexLanguageSafe();
   else ensureFlex().catch(()=>{});
- }else if(flexLoaded && window.setFlexLanguage && renderedLang!==state.lang){
+ }
+ if(window.setFinotiveLanguage && renderedLang!==state.lang){
+  try{window.setFinotiveLanguage(state.lang);}
+  catch(error){console.error("Finotive 1-Step language update failed:",error);}
+ }
+ if(state.type!=="flex" && flexLoaded && typeof window.setFlexLanguage==="function" && renderedLang!==state.lang){
   setFlexLanguageSafe();
  }
  renderedLang=state.lang;
