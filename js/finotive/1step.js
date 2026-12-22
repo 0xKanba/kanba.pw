@@ -63,7 +63,7 @@ const ACCOUNTS=[
 {size:100000,target:6000,daily:2000,dd:3000,mini:6,micro:60,buffer:3000,consistency:40,days:3,minProfit:1000,first:2500,later:3000},
 {size:150000,target:9000,daily:3000,dd:4500,mini:10,micro:100,buffer:4500,consistency:40,days:3,minProfit:1500,first:3000,later:3500}
 ];
-let lang="en",selected=1;
+let lang=document.documentElement.lang==="ar"?"ar":"en",selected=1;
 const $=id=>document.getElementById(id);
 const fmt=n=>"$"+Number(n||0).toLocaleString(lang==="ar"?"en-US":"en-US",{maximumFractionDigits:2});
 const t=()=>DATA[lang];
