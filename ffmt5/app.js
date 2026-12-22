@@ -1,6 +1,7 @@
 (() => {
 "use strict";
 const sizesByPlan={"challenge-one-step":[2500,5000,10000,25000,50000,100000,200000],"challenge-two-step":[2500,5000,10000,25000,50000,100000,200000],"instant-lite":[2500,5000,10000,25000,50000,100000],"instant-standard":[2500,5000,10000,25000,50000,100000],"instant-standard-solo-fx":[2500,5000,10000,25000,50000,100000],"one-step-solo-fx":[2500,5000,10000,25000,50000,100000,200000],"pro-one-step":[50000,100000,200000],"pro-two-step":[50000,100000,200000],"two-step-solo-fx":[2500,5000,10000,25000,50000,100000,200000]};
+const hashOwners={"notional-volume":"challenge-one-step","floating-drawdown":"challenge-one-step","high-frequency-trading":"challenge-one-step","liquidity-abuse":"challenge-one-step","weekend-holding":"instant-standard","profit-concentration":"instant-standard"};
 const dictionary={
 "Challenge":"التحدّي","Instant Funding":"التمويل الفوري","Pro":"احترافي","One Step":"مرحلة واحدة","Two Step":"مرحلتان","1-Step Solo":"سولو مرحلة واحدة","Solo FX":"سولو فوركس","Standard":"قياسي","Lite":"لايت","Standard Solo":"قياسي سولو",
 "Solo FX objectives":"أهداف سولو فوركس","A Forex only version of the Two Step Challenge with fewer rules. Pass Phase 1 and Phase 2, then trade the funded account.":"نسخة مخصصة للفوركس من تحدّي المرحلتين، بقواعد أقل. اجتز المرحلتين الأولى والثانية، ثم تداول على الحساب المموّل.",
@@ -343,12 +344,30 @@ function wireTabs(root){
  });
 }
 function revealTarget(target){
- if(!target)return;
- const tab=target.closest("[data-ff-show]")?.dataset.ffShow||target.dataset.tab||target.closest(".group\\/row")?.dataset.tab;
+ if(!target||!target.isConnected)return;
+ let panel=target.closest("[data-ff-show]");
+ while(panel){
+  const tab=panel.dataset.ffShow,scope=panel.closest("[data-ff-tab-scope]");
+  if(tab){if(scope&&typeof scope._ffActivateTab==="function")scope._ffActivateTab(tab);else if(typeof rules._ffActivateTab==="function")rules._ffActivateTab(tab);}
+  panel=panel.parentElement?.closest("[data-ff-show]")||null;
+ }
+ const tab=target.dataset.tab||target.closest(".group\\/row")?.dataset.tab;
  if(tab){const scope=target.closest("[data-ff-tab-scope]");if(scope&&typeof scope._ffActivateTab==="function")scope._ffActivateTab(tab);else if(typeof rules._ffActivateTab==="function")rules._ffActivateTab(tab);}
  let row=target.closest(".group\\/row");
  while(row){const button=row.querySelector(":scope > button"),panel=row.querySelector(":scope > div");if(panel){row.dataset.open="true";panel.hidden=false;button?.setAttribute("aria-expanded","true");}row=row.parentElement?.closest(".group\\/row")||null;}
- requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+ if(!document.getElementById("ff-anchor-focus-style")){const style=document.createElement("style");style.id="ff-anchor-focus-style";style.textContent=".ff-anchor-focus{outline:2px solid var(--v4-brand,#00cc88)!important;outline-offset:5px;box-shadow:0 0 0 7px color-mix(in srgb,var(--v4-brand,#00cc88) 14%,transparent);border-radius:14px;transition:outline-color .2s,box-shadow .2s}";document.head.append(style);}
+ rules.querySelector(".ff-anchor-focus")?.classList.remove("ff-anchor-focus");
+ if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");
+ const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!target.isConnected)return;
+  target.classList.add("ff-anchor-focus");
+  try{target.focus({preventScroll:true});}catch{}
+  const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||24;
+  const top=Math.max(0,window.scrollY+target.getBoundingClientRect().top-margin-12);
+  window.scrollTo({top,behavior:reduced?"auto":"smooth"});
+  requestAnimationFrame(()=>{if(!target.isConnected)return;const drift=target.getBoundingClientRect().top-margin-12;if(Math.abs(drift)>3)window.scrollTo({top:Math.max(0,window.scrollY+drift),behavior:"auto"});});
+ }));
 }
 async function readRuleFile(key,url){
  if(pageTextCache.has(key))return pageTextCache.get(key);if(inflightReads.has(key))return inflightReads.get(key);
@@ -369,6 +388,7 @@ async function warmLocalRules(plan){
  await Promise.all(neighbors.map(size=>{const key=plan+"/"+size,url=new URL("./data/"+encodeURIComponent(plan)+"/"+size+".html",location.href).href;return readRuleFile(key,url).catch(error=>console.warn("FFMT5 preload skipped:",key,error));}));
 }
 async function load(plan,size,{push=true,hash=""}={}){
+ if(hash){let requested="";try{requested=decodeURIComponent(hash.slice(1));}catch{requested=hash.slice(1);}if(hashOwners[requested])plan=hashOwners[requested];}
  if(!sizesByPlan[plan])plan="two-step-solo-fx";const sizes=sizesByPlan[plan],numericSize=Number(size);size=sizes.includes(numericSize)?numericSize:(sizes.includes(5000)?5000:sizes[0]);
  const id=++requestId,key=plan+"/"+size,url="./data/"+encodeURIComponent(plan)+"/"+size+".html";rules.setAttribute("aria-busy","true");rules.querySelector(".ff-load-error")?.remove();
  try{
@@ -391,7 +411,7 @@ rules.addEventListener("click",event=>{
  const link=event.target.closest("a[data-local-plan],a[href]");if(!link)return;
  if(link.dataset.localPlan){event.preventDefault();load(link.dataset.localPlan,link.dataset.localSize?Number(link.dataset.localSize):current.size,{hash:"#rules"});return;}
  const href=link.getAttribute("href")||"";
- if(href.startsWith("#")&&href.length>1){const id=(()=>{try{return decodeURIComponent(href.slice(1));}catch{return href.slice(1);}})(),target=document.getElementById(id);if(target&&rules.contains(target)){event.preventDefault();history.replaceState({...current},"",location.pathname+location.search+"#"+encodeURIComponent(id));revealTarget(target);}}
+ if(href.startsWith("#")&&href.length>1){const id=(()=>{try{return decodeURIComponent(href.slice(1));}catch{return href.slice(1);}})(),owner=hashOwners[id],target=document.getElementById(id);if(owner&&owner!==current.plan){event.preventDefault();load(owner,current.size,{hash:"#"+encodeURIComponent(id)});return;}if(target&&rules.contains(target)){event.preventDefault();history.pushState({...current},"",location.pathname+location.search+"#"+encodeURIComponent(id));revealTarget(target);}}
 });
 langBtn.addEventListener("click",()=>{language=language==="en"?"ar":"en";safeStorage.set("ffmt5-language",language);applyLanguage();});
 window.addEventListener("popstate",()=>{const url=new URL(location.href);load(url.searchParams.get("plan")||"two-step-solo-fx",Number(url.searchParams.get("size"))||5000,{push:false,hash:url.hash});});
