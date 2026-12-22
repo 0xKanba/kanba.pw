@@ -1,9 +1,10 @@
 /*
  * Kanba Service Worker
- * Network-first for every same-origin GET request:
- * always prefer the latest deployed file, use cache only when offline.
+ * Network-first for same-origin GET requests, with offline fallback.
+ * A newly activated worker reloads open tabs so deployed changes appear
+ * without requiring users to close and reopen the site.
  */
-const CACHE_VERSION = "kanba-7ea882c65b4c";
+const CACHE_VERSION = "kanba-auto-refresh-20261222";
 const OFFLINE_CACHE = `${CACHE_VERSION}-offline`;
 
 self.addEventListener("install", (event) => {
@@ -23,7 +24,21 @@ self.addEventListener("activate", (event) => {
     await Promise.all(keys
       .filter((key) => key.startsWith("kanba-") && key !== OFFLINE_CACHE)
       .map((key) => caches.delete(key)));
+
     await self.clients.claim();
+
+    // Reload every open same-origin tab after a new worker takes control.
+    const clients = await self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    });
+
+    await Promise.all(clients.map((client) => {
+      if (client.url.startsWith(self.location.origin)) {
+        return client.navigate(client.url).catch(() => undefined);
+      }
+      return undefined;
+    }));
   })());
 });
 
@@ -32,23 +47,18 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-
-  // Do not intercept third-party APIs, CDNs, embeds, or external resources.
   if (url.origin !== self.location.origin) return;
 
-  // Never cache navigation responses as the primary source. This makes every
-  // page (including newly added/renamed routes) receive the latest server copy.
   event.respondWith((async () => {
     const cache = await caches.open(OFFLINE_CACHE);
 
     try {
       const response = await fetch(request, { cache: "no-store" });
       if (response && response.ok && response.type === "basic") {
-        // Cache successful same-origin GET responses as an offline fallback.
         await cache.put(request, response.clone());
       }
       return response;
-    } catch (error) {
+    } catch {
       const cached = await cache.match(request);
       if (cached) return cached;
 
