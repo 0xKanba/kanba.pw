@@ -183,7 +183,25 @@
 
   <script>
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js");
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("/sw.js", {
+        updateViaCache: "none"
+      });
+
+      // Check for a new worker while the page remains open.
+      const checkForUpdates = () => registration.update().catch(() => {});
+      checkForUpdates();
+      window.setInterval(checkForUpdates, 60_000);
+
+      // Check immediately when the user returns to the tab.
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForUpdates();
+      });
+    } catch (error) {
+      console.error("Service Worker registration failed:", error);
+    }
+  });
 }
   </script>
   
