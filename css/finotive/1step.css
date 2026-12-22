@@ -7,3 +7,11 @@
 @media print{.toc,.hero-actions,.lang-btn,.selector{display:none!important}.page-shell{max-width:none;padding:0}.hero,.section,.highlight,.tile{box-shadow:none;break-inside:avoid;background:#fff!important;color:#111!important}.page-layout{display:block}.section{border:1px solid #bbb}.highlights{grid-template-columns:repeat(4,1fr)}body{background:#fff!important;color:#111!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 .finotive-switch{display:flex;gap:10px;margin:0 0 16px;padding:6px;background:var(--s-panel);border:1px solid var(--s-line);border-radius:15px;box-shadow:var(--s-shadow)}.finotive-tab{flex:1;min-height:46px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--s-muted);font:800 1rem system-ui;cursor:pointer}.finotive-tab.active{background:var(--s-accent);color:#061724}.finotive-switch button:focus-visible{outline:3px solid var(--s-accent);outline-offset:2px}#flexView[hidden],#oneStepView[hidden]{display:none!important}@media print{.finotive-switch{display:none!important}#flexView[hidden],#oneStepView[hidden]{display:block!important}}
+
+/* Progressive rendering: keep below-the-fold sections cheap until they approach the viewport. */
+#oneStepView .section,#flexView .section{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.finotive-reveal{opacity:0;transform:translate3d(0,14px,0);transition:opacity .42s ease,transform .48s cubic-bezier(.2,.7,.2,1)}
+.finotive-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+#flexView.is-loading:after{content:"";display:block;height:3px;margin:18px auto;width:min(220px,45%);border-radius:99px;background:linear-gradient(90deg,var(--s-panel2),var(--s-accent),var(--s-panel2));background-size:200% 100%;animation:finotive-loading 1.1s linear infinite}
+@keyframes finotive-loading{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.finotive-reveal{opacity:1;transform:none;transition:none}#flexView.is-loading:after{animation:none}}
