@@ -57,7 +57,7 @@ const flex=document.getElementById("flexView");
 const langButton=document.getElementById("finotiveLanguage");
 const tabs=[...document.querySelectorAll("[data-finotive]")];
 let state={lang:"en",type:"1step"};
-let flexLoaded=false,flexLoading=null;
+let flexLoaded=false,flexLoading=null,renderedLang="en";
 const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function readUrl(){
  const url=new URL(location.href);
@@ -97,12 +97,13 @@ function apply(push=false){
  });
  langButton.textContent=state.lang==="en"?"العربية":"English";
  langButton.setAttribute("aria-label",state.lang==="en"?"Switch to Arabic":"Switch to English");
- if(window.setFinotiveLanguage && state.lang==="ar")window.setFinotiveLanguage("ar");
+ if(window.setFinotiveLanguage && renderedLang!==state.lang){window.setFinotiveLanguage(state.lang);}
  if(state.type==="flex"){
   ensureFlex().catch(()=>{});
- }else if(flexLoaded && window.setFlexLanguage && state.lang==="ar"){
-  window.setFlexLanguage("ar");
+ }else if(flexLoaded && window.setFlexLanguage && renderedLang!==state.lang){
+  window.setFlexLanguage(state.lang);
  }
+ renderedLang=state.lang;
  if(push)writeUrl(true);
 }
 function initReveal(){
