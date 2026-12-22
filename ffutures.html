@@ -20,8 +20,8 @@
 </script>
 <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="stylesheet" href="/css/site-ui.css?v=4">
-<link rel="stylesheet" href="/css/finotive/1step.css?v=1">
-<link rel="stylesheet" href="/css/finotive/flex.css?v=1">
+<link rel="stylesheet" href="/css/finotive/1step.css?v=2">
+<link rel="stylesheet" href="/css/finotive/flex.css?v=2">
 </head>
 <body>
 <div class="page-shell">
@@ -47,8 +47,8 @@
 </div>
 <div id="footer"></div>
 <script src="/js/common.js?v=41" defer></script>
-<script src="/js/finotive/1step.js?v=1" defer></script>
-<script src="/js/finotive/flex.js?v=1" defer></script>
+<script src="/js/finotive/1step.js?v=2" defer></script>
+<script src="/js/finotive/flex.js?v=2" defer></script>
 <script defer>(function(){var tabs=document.querySelectorAll("[data-finotive]"),one=document.getElementById("oneStepView"),flex=document.getElementById("flexView"),lang=document.getElementById("finotiveLanguage"),current="en";function applyLanguage(next){current=next==="ar"?"ar":"en";document.documentElement.lang=current;document.documentElement.dir=current==="ar"?"rtl":"ltr";document.body.classList.toggle("rtl",current==="ar");if(window.setFinotiveLanguage)window.setFinotiveLanguage(current);if(window.setFlexLanguage)window.setFlexLanguage(current);lang.textContent=current==="en"?"العربية":"English";lang.setAttribute("aria-label",current==="en"?"Switch to Arabic":"Switch to English")}lang.addEventListener("click",function(){applyLanguage(current==="en"?"ar":"en")});tabs.forEach(function(b){b.addEventListener("click",function(){var isFlex=b.dataset.finotive==="flex";one.hidden=isFlex;flex.hidden=!isFlex;tabs.forEach(function(x){var active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});applyLanguage(current);window.scrollTo({top:0,behavior:"smooth"})})});tabs.forEach(function(b){b.setAttribute("aria-pressed",String(b.classList.contains("active")))});applyLanguage("en")})();</script>
 </body>
 </html>
