@@ -111,6 +111,10 @@ flex.addEventListener("click",event=>{
  if(!event.target.closest("[data-flex-retry]"))return;
  flexLoading=null;flexLoaded=false;ensureFlex().catch(()=>{});
 });
+function setFlexLanguageSafe(){
+ try{window.setFlexLanguage(state.lang);return true;}
+ catch(error){flexLoaded=false;showFlexError("حدث خطأ أثناء تحديث لغة Flex","تعذر إعادة بناء الواجهة: "+(error&&error.message?error.message:"خطأ غير معروف"));return false;}
+}
 function apply(push=false){
  document.documentElement.lang=state.lang;
  document.documentElement.dir=state.lang==="ar"?"rtl":"ltr";
@@ -126,10 +130,10 @@ function apply(push=false){
  langButton.setAttribute("aria-label",state.lang==="en"?"Switch to Arabic":"Switch to English");
  if(window.setFinotiveLanguage && renderedLang!==state.lang){window.setFinotiveLanguage(state.lang);}
  if(state.type==="flex"){
-  if(flexLoaded && window.setFlexLanguage)window.setFlexLanguage(state.lang);
+  if(flexLoaded && window.setFlexLanguage)setFlexLanguageSafe();
   else ensureFlex().catch(()=>{});
  }else if(flexLoaded && window.setFlexLanguage && renderedLang!==state.lang){
-  window.setFlexLanguage(state.lang);
+  setFlexLanguageSafe();
  }
  renderedLang=state.lang;
  if(push)writeUrl(true);
