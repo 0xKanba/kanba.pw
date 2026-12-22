@@ -151,10 +151,10 @@ const revealObserver=("IntersectionObserver" in window)?new IntersectionObserver
   if(entry.isIntersecting){entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}
  });
 },{rootMargin:"0px 0px 100px 0px",threshold:0.04}):null;
-const mutationObserver=new MutationObserver(records=>{
+const mutationObserver=("MutationObserver" in window)?new MutationObserver(records=>{
  records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)initReveal(node);}));
-});
-if("MutationObserver" in window)mutationObserver.observe(document.body,{childList:true,subtree:true});
+}):null;
+if(mutationObserver)mutationObserver.observe(document.body,{childList:true,subtree:true});
 tabs.forEach(tab=>tab.addEventListener("click",()=>{
  const next=tab.dataset.finotive;
  if(next===state.type)return;
