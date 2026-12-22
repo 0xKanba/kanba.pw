@@ -92,7 +92,7 @@ function ensureFlex(){
    showFlexError(title,detail+(error&&error.message?" ("+error.message+")":""));
    flexLoaded=false;flexLoading=null;reject(error||new Error(detail));
   };
-  script.src="/js/finotive/flex.js?v=7";script.async=true;
+  script.src="/js/finotive/flex.js?v=8";script.async=true;
   script.onload=()=>{
    if(settled)return;
    if(typeof window.setFlexLanguage!=="function"){fail("تعذر تشغيل محتوى Flex","تم تحميل الملف لكن دالة تشغيل الواجهة غير موجودة.");return;}
