@@ -20,9 +20,9 @@
 </script>
 <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="stylesheet" href="/css/site-ui.css?v=4">
-<link rel="preload" href="/css/finotive/1step.css?v=3" as="style">
+<link rel="preload" href="/css/finotive/1step.css?v=4" as="style">
 <link rel="stylesheet" href="/css/finotive/1step.css?v=3">
-<link rel="stylesheet" href="/css/finotive/flex.css?v=3">
+<link rel="stylesheet" href="/css/finotive/flex.css?v=4">
 </head>
 <body>
 <div class="page-shell">
@@ -48,7 +48,7 @@
 </div>
 <div id="footer"></div>
 <script src="/js/common.js?v=41" defer></script>
-<script src="/js/finotive/1step.js?v=2" defer></script>
+<script src="/js/finotive/1step.js?v=3" defer></script>
 <script>
 (function(){
 "use strict";
@@ -58,7 +58,7 @@ const langButton=document.getElementById("finotiveLanguage");
 const tabs=[...document.querySelectorAll("[data-finotive]")];
 let state={lang:"en",type:"1step"};
 let flexLoaded=false,flexLoading=null,renderedLang="en";
-const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)").matches:false;
 function readUrl(){
  const url=new URL(location.href);
  return {lang:url.searchParams.get("lang")==="ar"?"ar":"en",type:url.searchParams.get("type")==="flex"?"flex":"1step"};
@@ -71,33 +71,46 @@ function writeUrl(push=true){
  if(push) history.pushState({finotive:true}, "", next);
  else history.replaceState({finotive:true}, "", next);
 }
+function showFlexError(title,detail){
+ flex.classList.remove("is-loading");
+ const panel=document.createElement("section");
+ panel.className="section flex-load-error";
+ const heading=document.createElement("h2");heading.textContent=title;
+ const message=document.createElement("p");message.textContent=detail;
+ const retry=document.createElement("button");retry.type="button";retry.className="btn";retry.textContent="إعادة المحاولة";retry.dataset.flexRetry="true";
+ panel.append(heading,message,retry);flex.replaceChildren(panel);
+}
 function ensureFlex(){
- if(flexLoaded)return Promise.resolve();
+ if(flexLoaded&&typeof window.setFlexLanguage==="function")return Promise.resolve();
  if(flexLoading)return flexLoading;
  flex.classList.add("is-loading");
  flexLoading=new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src="/js/finotive/flex.js?v=4";
-  script.async=true;
+  let settled=false,timer=0;
+  const fail=(title,detail,error)=>{
+   if(settled)return;settled=true;if(timer)clearTimeout(timer);script.remove();
+   showFlexError(title,detail+(error&&error.message?" ("+error.message+")":""));
+   flexLoaded=false;flexLoading=null;reject(error||new Error(detail));
+  };
+  script.src="/js/finotive/flex.js?v=5";script.async=true;
   script.onload=()=>{
-   flex.classList.remove("is-loading");
-   if(typeof window.setFlexLanguage!=="function"){
-    flex.innerHTML='<div class="section"><h2>تعذر تشغيل محتوى Flex</h2><p>تم تحميل الملف لكن لم يتم تشغيل واجهة Flex. أعد تحديث الصفحة بعد مسح ذاكرة التخزين المؤقت.</p></div>';
-    flexLoading=null;reject(new Error("Flex initializer is missing"));return;
-   }
-   flexLoaded=true;
-   window.setFlexLanguage(state.lang);
-   resolve();
+   if(settled)return;
+   if(typeof window.setFlexLanguage!=="function"){fail("تعذر تشغيل محتوى Flex","تم تحميل الملف لكن دالة تشغيل الواجهة غير موجودة.");return;}
+   try{
+    window.setFlexLanguage(state.lang);flexLoaded=true;settled=true;
+    if(timer)clearTimeout(timer);flex.classList.remove("is-loading");flexLoading=null;resolve();
+   }catch(error){fail("حدث خطأ أثناء تشغيل Flex","تم تحميل الملف لكن حدث خطأ أثناء بناء المحتوى.",error);}
   };
-  script.onerror=()=>{
-   flex.classList.remove("is-loading");
-   flex.innerHTML='<div class="section"><h2>تعذر تحميل محتوى Flex</h2><p>فشل تحميل ملف Flex. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</p><button type="button" class="btn" onclick="location.reload()">إعادة المحاولة</button></div>';
-   flexLoading=null;reject(new Error("Flex script failed to load"));
-  };
-  document.body.appendChild(script);
+  script.onerror=()=>fail("تعذر تحميل محتوى Flex","فشل تحميل /js/finotive/flex.js. تحقق من استجابة الخادم والاتصال.");
+  timer=setTimeout(()=>fail("انتهت مهلة تحميل Flex","لم يكتمل تحميل الملف خلال 15 ثانية."),15000);
+  document.head.appendChild(script);
  });
  return flexLoading;
 }
+flex.addEventListener("click",event=>{
+ if(!event.target.closest("[data-flex-retry]"))return;
+ flexLoading=null;flexLoaded=false;ensureFlex().catch(()=>{});
+});
 function apply(push=false){
  document.documentElement.lang=state.lang;
  document.documentElement.dir=state.lang==="ar"?"rtl":"ltr";
@@ -129,19 +142,19 @@ function initReveal(scope=document){
  targets.forEach(el=>{
   if(el.classList.contains("finotive-reveal"))return;
   el.classList.add("finotive-reveal");
-  if(reduced||!("IntersectionObserver" in window)){el.classList.add("is-visible");return;}
+  if(reduced||!revealObserver){el.classList.add("is-visible");return;}
   revealObserver.observe(el);
  });
 }
-const revealObserver=new IntersectionObserver(entries=>{
+const revealObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>{
  entries.forEach(entry=>{
   if(entry.isIntersecting){entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}
  });
-},{rootMargin:"0px 0px 100px 0px",threshold:0.04});
+},{rootMargin:"0px 0px 100px 0px",threshold:0.04}):null;
 const mutationObserver=new MutationObserver(records=>{
  records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)initReveal(node);}));
 });
-mutationObserver.observe(document.body,{childList:true,subtree:true});
+if("MutationObserver" in window)mutationObserver.observe(document.body,{childList:true,subtree:true});
 tabs.forEach(tab=>tab.addEventListener("click",()=>{
  const next=tab.dataset.finotive;
  if(next===state.type)return;
@@ -170,7 +183,6 @@ document.addEventListener("click",event=>{
 });
 state=readUrl();
 apply(false);
-if(state.type==="flex")ensureFlex().catch(()=>{});
 initReveal();
 if(location.hash){
  const id=decodeURIComponent(location.hash.slice(1));
