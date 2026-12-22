@@ -4,7 +4,7 @@
  * always prefer the latest deployed file, use cache only when offline.
  */
 const CACHE_VERSION = "kanba-runtime-v1";
-const OFFLINE_CACHE = "kanba-offline-v1";
+const OFFLINE_CACHE = `${CACHE_VERSION}-offline`;
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
