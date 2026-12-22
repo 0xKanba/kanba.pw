@@ -73,7 +73,7 @@ function tile(title,body){return '<article class="tile"><h3>'+title+'</h3><p>'+b
 function render(){
 const d=t(),a=ACCOUNTS[selected],rtl=lang==="ar";
 document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";document.body.classList.toggle("rtl",rtl);
-$("eyebrow").textContent=d.eyebrow;$("pageTitle").textContent=d.title;$("pageIntro").textContent=d.intro;$("languageToggle").textContent=rtl?"English":"العربية";$("languageToggle").setAttribute("aria-label",rtl?"Switch to English":"التبديل إلى العربية");$("printBtn").textContent=d.print;$("officialLink").textContent=d.source;$("sourceNote").textContent=d.sourceNote;
+$("eyebrow").textContent=d.eyebrow;$("pageTitle").textContent=d.title;$("pageIntro").textContent=d.intro;$("printBtn").textContent=d.print;$("officialLink").textContent=d.source;$("sourceNote").textContent=d.sourceNote;
 $("highlights").innerHTML=d.highlights.map(x=>'<div class="highlight"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join("");
 const ids=["journey","evaluation","accounts","drawdown","funded","payout","amounts","resets","calculators","checklist"];
 $("toc").innerHTML='<b>'+d.tocTitle+'</b>'+d.sections.map((x,i)=>'<a href="#'+ids[i]+'">'+String(i+1).padStart(2,"0")+' · '+x+'</a>').join("");
@@ -126,7 +126,7 @@ const inputs=Array.from(document.querySelectorAll("#checkItems input"));
 function update(){const n=inputs.filter(x=>x.checked).length;$("progressBar").style.width=(n/inputs.length*100)+"%";$("checkCount").textContent=n+" / "+inputs.length+" "+t().checkCount}
 inputs.forEach(x=>x.addEventListener("change",update));update();
 }
-$("languageToggle").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";render()});
+window.setFinotiveLanguage=function(next){lang=next==="ar"?"ar":"en";render()};
 $("printBtn").addEventListener("click",()=>window.print());
 $("app").addEventListener("click",e=>{const b=e.target.closest("[data-account]");if(b){selected=Number(b.dataset.account);render()}});
 render();
