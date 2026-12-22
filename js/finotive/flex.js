@@ -21,10 +21,36 @@ function calcPayout(){const n=Math.max(0,+document.getElementById('grossPayout')
 document.getElementById('grossPayout').addEventListener('input',calcPayout);calcPayout();
 function calcCycle(){const a=accounts[+document.getElementById('cycleSize').value],p=Math.max(0,+document.getElementById('cycleProfit').value||0),eligible=p>=a.cycle,gross=eligible?Math.min(p*.5,a.max):0;document.getElementById('cycleResult').innerHTML=`الحد التقديري الإجمالي: <strong>${money(gross)}</strong><br>صافي حصتك بعد 90/10: <b>${money(gross*.9)}</b><br>الحد الأدنى المطلوب لربح الدورة: ${money(a.cycle)}<br>${eligible?'تحقق هدف 1% حسابياً.':'لم يتحقق هدف 1% بعد؛ لا يوجد مبلغ سحب مؤهل بعد.'}`}
 ['cycleSize','cycleProfit'].forEach(id=>document.getElementById(id).addEventListener('input',calcCycle));calcCycle();
-const checks=[..if(dynamicObserver)dynamicObserver.disconnect();
-dynamicObserver=new MutationObserver(function(records){if(lang!=="en")return;records.forEach(function(record){const target=record.target.nodeType===1?record.target:record.target.parentElement;if(!target)return;const result=target.matches&&target.matches(".result")?target:target.closest&&target.closest(".result");if(result&&/[\u0600-\u06FF]/.test(result.innerHTML))result.innerHTML=translate(result.innerHTML);const count=target.id==="checkCount"?target:target.closest&&target.closest("#checkCount");if(count)count.textContent=count.textContent.replace(/(\d+) من (\d+) مكتملة/,"$1 of $2 completed")})});
+const checks=[...root.querySelectorAll('#payoutChecklist input[type="checkbox"]')];
+function updateChecklist(){
+ const done=checks.filter(function(input){return input.checked}).length;
+ const progress=root.querySelector("#checkProgress");
+ const count=root.querySelector("#checkCount");
+ if(progress)progress.style.width=(done/checks.length*100)+"%";
+ if(count)count.textContent=lang==="en"?done+" of "+checks.length+" completed":done+" من "+checks.length+" مكتملة";
+}
+checks.forEach(function(input){input.addEventListener("change",updateChecklist)});
+updateChecklist();
+if(dynamicObserver)dynamicObserver.disconnect();
+dynamicObserver=new MutationObserver(function(records){
+ if(lang!=="en")return;
+ records.forEach(function(record){
+  const target=record.target.nodeType===1?record.target:record.target.parentElement;
+  if(!target)return;
+  const result=target.matches&&target.matches(".result")?target:target.closest&&target.closest(".result");
+  if(result&&/[\\u0600-\\u06FF]/.test(result.innerHTML))result.innerHTML=translate(result.innerHTML);
+  const count=target.id==="checkCount"?target:target.closest&&target.closest("#checkCount");
+  if(count)count.textContent=count.textContent.replace(/(\\d+) من (\\d+) مكتملة/,"$1 of $2 completed");
+ });
+});
 dynamicObserver.observe(root,{childList:true,subtree:true});
-if(lang==="en"){root.querySelectorAll(".stat,.result").forEach(function(el){if(/[\u0600-\u06FF]/.test(el.innerHTML))el.innerHTML=translate(el.innerHTML)});const count=root.querySelector("#checkCount");if(count)count.textContent=count.textContent.replace(/(\d+) من (\d+) مكتملة/,"$1 of $2 completed")}ted")})});observer.observe(root,{childList:true,subtree:true});if(lang==="en"){root.querySelectorAll(".stat,.result").forEach(function(el){if(/[\u0600-\u06FF]/.test(el.innerHTML))el.innerHTML=translate(el.innerHTML)});const count=root.querySelector("#checkCount");if(count)count.textContent=count.textContent.replace(/(\d+) من (\d+) مكتملة/,"$1 of $2 completed")}
+if(lang==="en"){
+ root.querySelectorAll(".stat,.result").forEach(function(el){
+  if(/[\\u0600-\\u06FF]/.test(el.innerHTML))el.innerHTML=translate(el.innerHTML);
+ });
+ const count=root.querySelector("#checkCount");
+ if(count)count.textContent=count.textContent.replace(/(\\d+) من (\\d+) مكتملة/,"$1 of $2 completed");
+}
 }
 window.setFlexLanguage=function(lang){const rtl=lang==="ar";const v=document.getElementById("flexView");v.dir=rtl?"rtl":"ltr";v.classList.toggle("rtl",rtl);mount(rtl?"ar":"en")};
 
