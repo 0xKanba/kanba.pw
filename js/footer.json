@@ -12,6 +12,11 @@
       "external": true
     },
     {
+      "label": "QR generate free",
+      "url": "/qr",
+      "page": "qr"
+    },
+    {
       "label": "Compounding Calc.",
       "url": "/ccr",
       "page": "ccr"
@@ -20,6 +25,11 @@
       "label": "FF Rules",
       "url": "/ffmt5/index",
       "page": "funded"
+    },
+    {
+      "label": "FF Flex",
+      "url": "/fflex.html",
+      "page": "fflex"
     },
     {
       "label": "my videos",
@@ -32,11 +42,6 @@
       "url": "/v",
       "page": "v",
       "external": true
-    },
-    {
-      "label": "QR generate free",
-      "url": "/qr",
-      "page": "qr"
     },
     {
       "label": "Finotive Funding 100$",
