@@ -38,18 +38,18 @@ dynamicObserver=new MutationObserver(function(records){
   const target=record.target.nodeType===1?record.target:record.target.parentElement;
   if(!target)return;
   const result=target.matches&&target.matches(".result")?target:target.closest&&target.closest(".result");
-  if(result&&/[\\u0600-\\u06FF]/.test(result.innerHTML))result.innerHTML=translate(result.innerHTML);
+  if(result&&/[\u0600-\u06FF]/.test(result.innerHTML))result.innerHTML=translate(result.innerHTML);
   const count=target.id==="checkCount"?target:target.closest&&target.closest("#checkCount");
-  if(count)count.textContent=count.textContent.replace(/(\\d+) من (\\d+) مكتملة/,"$1 of $2 completed");
+  if(count)count.textContent=count.textContent.replace(/(\d+) من (\d+) مكتملة/,"$1 of $2 completed");
  });
 });
 dynamicObserver.observe(root,{childList:true,subtree:true});
 if(lang==="en"){
  root.querySelectorAll(".stat,.result").forEach(function(el){
-  if(/[\\u0600-\\u06FF]/.test(el.innerHTML))el.innerHTML=translate(el.innerHTML);
+  if(/[\u0600-\u06FF]/.test(el.innerHTML))el.innerHTML=translate(el.innerHTML);
  });
  const count=root.querySelector("#checkCount");
- if(count)count.textContent=count.textContent.replace(/(\\d+) من (\\d+) مكتملة/,"$1 of $2 completed");
+ if(count)count.textContent=count.textContent.replace(/(\d+) من (\d+) مكتملة/,"$1 of $2 completed");
 }
 }
 window.setFlexLanguage=function(lang){const rtl=lang==="ar";const v=document.getElementById("flexView");v.dir=rtl?"rtl":"ltr";v.classList.toggle("rtl",rtl);mount(rtl?"ar":"en")};
