@@ -1,0 +1,66 @@
+name: Refresh site cache version
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-site-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    # The workflow's own commit must not start another refresh cycle.
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pushed branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Stamp the service worker with this revision
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("sw.js")
+          if not path.is_file():
+              raise SystemExit("sw.js not found at repository root")
+
+          source = path.read_text(encoding="utf-8")
+          version = "kanba-" + os.environ["REVISION"][:12]
+          updated, count = re.subn(
+              r'^const CACHE_VERSION = "[^"]+";',
+              f'const CACHE_VERSION = "{version}";',
+              source,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          if count != 1:
+              raise SystemExit('Expected exactly one CACHE_VERSION declaration in sw.js')
+
+          path.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Commit refreshed service worker
+        run: |
+          if git diff --quiet -- sw.js; then
+            echo "Service worker already has this revision."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sw.js
+          git commit -m "chore: refresh service worker cache version"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
