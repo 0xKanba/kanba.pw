@@ -6,7 +6,7 @@
 @media(max-width:560px){.page-shell{padding:12px}.hero{padding:20px 17px}.section{padding:16px}.grid2,.grid3,.calc-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.highlight{padding:12px}.highlight strong{font-size:1.12rem}}
 @media print{.toc,.hero-actions,.lang-btn,.selector{display:none!important}.page-shell{max-width:none;padding:0}.hero,.section,.highlight,.tile{box-shadow:none;break-inside:avoid;background:#fff!important;color:#111!important}.page-layout{display:block}.section{border:1px solid #bbb}.highlights{grid-template-columns:repeat(4,1fr)}body{background:#fff!important;color:#111!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
-.finotive-switch{display:flex;gap:10px;margin:0 0 16px;padding:6px;background:var(--s-panel);border:1px solid var(--s-line);border-radius:15px;box-shadow:var(--s-shadow)}.finotive-tab{flex:1;min-height:46px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--s-muted);font:800 1rem system-ui;cursor:pointer}.finotive-tab.active{background:var(--s-accent);color:#061724}.finotive-switch button:focus-visible{outline:3px solid var(--s-accent);outline-offset:2px}#flexView[hidden],#oneStepView[hidden]{display:none!important}@media print{.finotive-switch{display:none!important}#flexView[hidden],#oneStepView[hidden]{display:block!important}}
+.finotive-switch{display:flex;gap:10px;margin:0 0 16px;padding:6px;background:var(--s-panel);border:1px solid var(--s-line);border-radius:15px;box-shadow:var(--s-shadow)}.finotive-tab{flex:1;min-height:46px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--s-muted);font:800 1rem system-ui;cursor:pointer}.finotive-tab.active{background:var(--s-accent);color:#061724}.finotive-switch button:focus-visible{outline:3px solid var(--s-accent);outline-offset:2px}#flexView[hidden],#oneStepView[hidden],#instantView[hidden]{display:none!important}@media print{.finotive-switch{display:none!important}#flexView[hidden],#oneStepView[hidden]{display:block!important}}
 
 /* Progressive rendering: keep below-the-fold sections cheap until they approach the viewport. */
 #oneStepView .section,#flexView .section{content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -22,3 +22,9 @@ html,body{max-width:100%;overflow-x:clip}
 .page-shell,#oneStepView,#flexView,.page-layout,#flexView .layout,#oneStepView .content,#flexView .content{width:100%;min-width:0;max-width:100%}
 #oneStepView .section,#flexView .section{content-visibility:visible!important;contain-intrinsic-size:none!important}
 .finotive-reveal,.finotive-reveal.is-visible{opacity:1!important;transform:none!important;transition:none!important}
+
+
+/* Instant mode uses the same responsive rule components and prints only the selected account type. */
+#instantView{min-width:0;max-width:100%}
+#instantView .section{content-visibility:visible!important;contain-intrinsic-size:none!important}
+@media print{#oneStepView[hidden],#flexView[hidden],#instantView[hidden]{display:none!important}#oneStepView:not([hidden]),#flexView:not([hidden]),#instantView:not([hidden]){display:block!important}}
