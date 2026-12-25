@@ -72,3 +72,10 @@ body{min-height:100vh}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* Keep the rules page geometry stable while scrolling and loading sections. */
+html,body{max-width:100%;overflow-x:clip}
+#rules{min-width:0;max-width:100%;contain:layout style}
+#rules article,#rules section,#rules [role="tabpanel"]{min-width:0;max-width:100%}
+#rules [hidden]{display:none!important}
+#rules .ff-anchor-focus{outline:0!important;outline-offset:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ff-accent) 38%,transparent)!important}
