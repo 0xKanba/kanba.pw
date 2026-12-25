@@ -29,3 +29,9 @@ html[data-theme="dark"] body{color-scheme:dark}html[data-theme="light"] body{col
 #kanba-theme-control.kanba-theme-control:hover{background:var(--site-inset);border-color:var(--primary,var(--ff-accent,#ff8800));box-shadow:0 3px 13px #00000030;transform:translateY(-1px)}
 #kanba-theme-control.kanba-theme-control:focus-visible{outline:2px solid var(--primary,var(--ff-accent,#ff8800));outline-offset:3px}
 @media(max-width:560px){.kanba-footer-welcome{gap:9px!important}#kanba-theme-control.kanba-theme-control{min-height:38px;padding:0 14px;font-size:12px}}
+
+
+/* Shared footer: keep it at the viewport bottom on short pages, and after all content on long pages. */
+html{min-height:100%;}
+body.kanba-footer-page{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;}
+body.kanba-footer-page>#footer.kanba-footer-host{margin-top:auto;flex:0 0 auto;}
