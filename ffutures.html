@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Finotive Futures Rules | Flex &amp; 1-Step | Kanba</title>
-<meta name="description" content="Interactive bilingual guide to Finotive Futures Flex and 1-Step rules, evaluation, funded accounts, drawdown and payouts.">
+<title>Finotive Futures Rules | Flex, 1-Step &amp; Instant | Kanba</title>
+<meta name="description" content="Interactive bilingual guide to Finotive Futures Flex, 1-Step and Instant account rules, drawdown and payouts.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://kanba.pw/ffutures.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kanba">
 <meta property="og:title" content="Finotive Futures Rules | Flex & 1-Step | Kanba">
-<meta property="og:description" content="Interactive bilingual guide to Finotive Futures Flex and 1-Step rules.">
+<meta property="og:description" content="Interactive bilingual guide to Finotive Futures Flex, 1-Step and Instant account rules.">
 <meta property="og:url" content="https://kanba.pw/ffutures.html">
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <meta name="twitter:card" content="summary">
@@ -26,7 +26,7 @@
 </head>
 <body>
 <div class="page-shell">
-<div class="finotive-toolbar" role="group" aria-label="Finotive guide controls"><nav class="finotive-switch" aria-label="Finotive account type"><button type="button" class="finotive-tab" data-finotive="flex">FF Flex</button><button type="button" class="finotive-tab active" data-finotive="1step">FF 1-Step</button></nav><button type="button" id="finotiveLanguage" class="finotive-language">العربية</button></div>
+<div class="finotive-toolbar" role="group" aria-label="Finotive guide controls"><nav class="finotive-switch" aria-label="Finotive account type"><button type="button" class="finotive-tab" data-finotive="flex">FF Flex</button><button type="button" class="finotive-tab active" data-finotive="1step">FF 1-Step</button><button type="button" class="finotive-tab" data-finotive="instant">FF Instant</button></nav><button type="button" id="finotiveLanguage" class="finotive-language">العربية</button></div>
 <div id="oneStepView">
 <header class="hero">
   <div class="hero-top"><span class="eyebrow" id="eyebrow">FINOTIVE FUTURES · OFFICIAL RULES GUIDE</span></div>
@@ -45,6 +45,7 @@
 <footer class="source-note" id="sourceNote"></footer>
 </div>
 <div id="flexView" hidden><div id="flexContent"></div></div>
+<div id="instantView" hidden><div id="instantContent"></div></div>
 </div>
 <div id="footer"></div>
 <script src="/js/common.js?v=42" defer></script>
@@ -54,14 +55,20 @@
 "use strict";
 const one=document.getElementById("oneStepView");
 const flex=document.getElementById("flexView");
+const instant=document.getElementById("instantView");
 const langButton=document.getElementById("finotiveLanguage");
 const tabs=[...document.querySelectorAll("[data-finotive]")];
 let state={lang:"en",type:"1step"};
-let flexLoaded=false,flexLoading=null,renderedLang="en";
+let flexLoaded=false,flexLoading=null,instantLoaded=false,instantLoading=null,renderedLang="en";
 const reduced=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)").matches:false;
 function readUrl(){
  const url=new URL(location.href);
- return {lang:url.searchParams.get("lang")==="ar"?"ar":"en",type:url.searchParams.get("type")==="flex"?"flex":"1step"};
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem("finotive-guide-state")||"{}")}catch(e){}
+ const lang=url.searchParams.has("lang")?(url.searchParams.get("lang")==="ar"?"ar":"en"):(saved.lang==="ar"?"ar":"en");
+ const requested=url.searchParams.get("type");
+ const type=["flex","1step","instant"].includes(requested)?requested:(["flex","1step","instant"].includes(saved.type)?saved.type:"1step");
+ return {lang,type};
 }
 function writeUrl(push=true){
  const url=new URL(location.href);
@@ -70,6 +77,7 @@ function writeUrl(push=true){
  const next=url.pathname+url.search+url.hash;
  if(push) history.pushState({finotive:true}, "", next);
  else history.replaceState({finotive:true}, "", next);
+ try{localStorage.setItem("finotive-guide-state",JSON.stringify(state))}catch(e){}
 }
 function showFlexError(title,detail){
  flex.classList.remove("is-loading");
@@ -111,6 +119,36 @@ flex.addEventListener("click",event=>{
  if(!event.target.closest("[data-flex-retry]"))return;
  flexLoading=null;flexLoaded=false;ensureFlex().catch(()=>{});
 });
+function ensureInstant(){
+ if(instantLoaded&&typeof window.setInstantLanguage==="function")return Promise.resolve();
+ if(instantLoading)return instantLoading;
+ instant.classList.add("is-loading");
+ instantLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  let settled=false,timer=0;
+  const fail=(detail,error)=>{
+   if(settled)return;settled=true;if(timer)clearTimeout(timer);script.remove();
+   instant.classList.remove("is-loading");
+   instant.innerHTML='<section class="section"><h2>تعذر تحميل Instant</h2><p>'+detail+'</p><button class="btn" type="button" data-instant-retry>إعادة المحاولة</button></section>';
+   instantLoaded=false;instantLoading=null;reject(error||new Error(detail));
+  };
+  script.src="/js/finotive/instant.js?v=1";script.async=true;
+  script.onload=()=>{
+   if(settled)return;
+   if(typeof window.setInstantLanguage!=="function"){fail("تم تحميل الملف لكن واجهة Instant لم تبدأ.");return;}
+   try{window.setInstantLanguage(state.lang);instantLoaded=true;settled=true;if(timer)clearTimeout(timer);instant.classList.remove("is-loading");instantLoading=null;resolve()}
+   catch(error){fail("حدث خطأ أثناء بناء محتوى Instant: "+(error.message||error),error)}
+  };
+  script.onerror=()=>fail("فشل تحميل /js/finotive/instant.js.");
+  timer=setTimeout(()=>fail("انتهت مهلة تحميل محتوى Instant بعد 15 ثانية."),15000);
+  document.head.appendChild(script);
+ });
+ return instantLoading;
+}
+instant.addEventListener("click",event=>{
+ if(!event.target.closest("[data-instant-retry]"))return;
+ instantLoading=null;instantLoaded=false;ensureInstant().catch(()=>{});
+});
 function setFlexLanguageSafe(){
  try{window.setFlexLanguage(state.lang);return true;}
  catch(error){flexLoaded=false;showFlexError("حدث خطأ أثناء تحديث لغة Flex","تعذر إعادة بناء الواجهة: "+(error&&error.message?error.message:"خطأ غير معروف"));return false;}
@@ -121,6 +159,7 @@ function apply(push=false){
  document.body.classList.toggle("rtl",state.lang==="ar");
  one.hidden=state.type!=="1step";
  flex.hidden=state.type!=="flex";
+ instant.hidden=state.type!=="instant";
  tabs.forEach(tab=>{
   const active=tab.dataset.finotive===state.type;
   tab.classList.toggle("active",active);
@@ -131,6 +170,9 @@ function apply(push=false){
  if(state.type==="flex"){
   if(flexLoaded && typeof window.setFlexLanguage==="function")setFlexLanguageSafe();
   else ensureFlex().catch(()=>{});
+ } else if(state.type==="instant"){
+  if(instantLoaded && typeof window.setInstantLanguage==="function")window.setInstantLanguage(state.lang);
+  else ensureInstant().catch(()=>{});
  }
  if(window.setFinotiveLanguage && renderedLang!==state.lang){
   try{window.setFinotiveLanguage(state.lang);}
@@ -140,7 +182,7 @@ function apply(push=false){
   setFlexLanguageSafe();
  }
  renderedLang=state.lang;
- if(push)writeUrl(true);
+ writeUrl(push);
 }
 function initReveal(scope=document){
  const selector="#oneStepView .hero,#oneStepView .highlight,#oneStepView .section,#oneStepView .step,#flexView .hero,#flexView .metric,#flexView .section,#flexView .step";
