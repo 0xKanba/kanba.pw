@@ -28,3 +28,29 @@ html,body{max-width:100%;overflow-x:clip}
 #instantView{min-width:0;max-width:100%}
 #instantView .section{content-visibility:visible!important;contain-intrinsic-size:none!important}
 @media print{#oneStepView[hidden],#flexView[hidden],#instantView[hidden]{display:none!important}#oneStepView:not([hidden]),#flexView:not([hidden]),#instantView:not([hidden]){display:block!important}}
+
+
+/* Instant guide: mirror the shared 1-Step information architecture and responsive navigation. */
+#instantView .page-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+#instantView .content{min-width:0}
+#instantView .toc{position:sticky;top:12px;padding:14px}
+#instantView .toc b{display:block;margin:0 8px 8px}
+#instantView .toc a{display:block;color:var(--s-muted);padding:7px 9px;border-radius:9px;font-size:.9rem;text-decoration:none}
+#instantView .toc a:hover,#instantView .toc a:focus-visible{background:var(--s-panel2);color:var(--s-accent)}
+#instantView .section{scroll-margin-top:16px}
+#instantView .section h2{display:flex;align-items:center;gap:10px}
+#instantView .section .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#instantView .section .step{min-width:0}
+#instantView .section .tile{box-shadow:none}
+#instantView .field{display:grid;gap:5px;margin:10px 0}
+#instantView .field label{font-weight:700;font-size:.9rem}
+#instantView .field input,#instantView .field select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--s-line);border-radius:10px;background:var(--s-panel2);color:var(--s-text);font:inherit}
+#instantView .result{margin-top:10px;padding:12px;border-radius:11px;background:color-mix(in srgb,var(--s-accent) 9%,var(--s-panel));border:1px solid color-mix(in srgb,var(--s-accent) 25%,var(--s-line));font-size:.93rem}
+#instantView .result strong{font-size:1.1rem;color:var(--s-accent)}
+#instantView .selector button.active{background:var(--s-accent);border-color:var(--s-accent);color:#061724}
+#instantView .check input{flex:0 0 17px}
+#instantView .source-note{padding:24px 12px}
+#instantView .source-note a{color:var(--s-accent)}
+@media(max-width:850px){#instantView .page-layout{grid-template-columns:1fr}#instantView .toc{position:static;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;max-width:100%}#instantView .toc b{display:none}#instantView .toc a{flex:none}}
+@media(max-width:560px){#instantView .section .steps{grid-template-columns:1fr 1fr}#instantView .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#instantView .table-wrap{max-width:100%}}
+@media print{#instantView .toc,#instantView .hero-actions,#instantView .selector{display:none!important}#instantView .page-layout{display:block}#instantView .hero,#instantView .section,#instantView .tile{box-shadow:none;break-inside:avoid;background:#fff!important;color:#111!important}#instantView .section{border:1px solid #bbb}#instantView .source-note{color:#333}}
