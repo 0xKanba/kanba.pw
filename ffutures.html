@@ -233,6 +233,7 @@ document.addEventListener("click",event=>{
 });
 state=readUrl();
 apply(false);
+window.addEventListener("load",()=>{if(state.type==="1step"&&typeof window.setFinotiveLanguage==="function")window.setFinotiveLanguage(state.lang)});
 initReveal();
 if(location.hash){
  const id=decodeURIComponent(location.hash.slice(1));
