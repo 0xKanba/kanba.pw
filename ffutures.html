@@ -132,7 +132,7 @@ function ensureInstant(){
    instant.innerHTML='<section class="section"><h2>تعذر تحميل Instant</h2><p>'+detail+'</p><button class="btn" type="button" data-instant-retry>إعادة المحاولة</button></section>';
    instantLoaded=false;instantLoading=null;reject(error||new Error(detail));
   };
-  script.src="/js/finotive/instant.js?v=1";script.async=true;
+  script.src="/js/finotive/instant.js?v=2";script.async=true;
   script.onload=()=>{
    if(settled)return;
    if(typeof window.setInstantLanguage!=="function"){fail("تم تحميل الملف لكن واجهة Instant لم تبدأ.");return;}
