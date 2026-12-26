@@ -40,10 +40,10 @@ function applyLanguage(next){
  languageAttributes.forEach(item=>item.el.setAttribute(item.name,english?item.translated:item.source));
 }
 let lang=document.documentElement.lang==="en"?"en":"ar";
-function mount(lang){root.innerHTML="<div class=\"wrap\">"+markup+"</div>";languageNodes=[];languageAttributes=[];registerLanguageNodes(root);applyLanguage(lang);const p=get("flexPrint");if(p)p.addEventListener("click",function(){window.print()});renderFlexRollover();
-
 const accounts={50:{fee:72,reset:72,target:2500,dd:1500,startFloor:48500,lockTrigger:51600,lockedFloor:50100,mini:3,micro:30,day:200,cycle:500,max:1200},100:{fee:142,reset:142,target:5000,dd:2500,startFloor:97500,lockTrigger:102600,lockedFloor:100100,mini:5,micro:50,day:250,cycle:1000,max:2000},150:{fee:250,reset:250,target:8000,dd:4000,startFloor:146000,lockTrigger:154100,lockedFloor:150100,mini:8,micro:80,day:300,cycle:1500,max:3000}};
 const money=n=>'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});let selected=50;
+function mount(lang){root.innerHTML="<div class=\"wrap\">"+markup+"</div>";languageNodes=[];languageAttributes=[];registerLanguageNodes(root);applyLanguage(lang);const p=get("flexPrint");if(p)p.addEventListener("click",function(){window.print()});renderFlexRollover();
+
 function renderFlexRollover(){
  const host=get('flexRollover');if(!host)return;
  const a=accounts[selected],en=lang==='en',labels=en?['Starting balance','New profit this cycle','Balance before payout','Gross payout','Balance after payout','Profit carried forward']:['رصيد البداية','الربح الجديد في الدورة','الرصيد قبل السحب','السحب الإجمالي','الرصيد بعد السحب','الربح المرحّل'];
