@@ -40,3 +40,21 @@
 #flexView .flex-rollover-grid>div:nth-child(even) strong{color:var(--accent2)}
 #flexView .flex-rollover-note{padding:11px 13px;border-inline-start:4px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--surface));border-radius:9px;font-size:.88rem}
 @media(max-width:650px){#flexView .flex-rollover-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#flexView .flex-rollover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#flexView .flex-rollover-cycle>header{flex-direction:column}#flexView .flex-rollover-block{padding:12px}}
+
+/* Expanded guide navigation, reading progress and active-section feedback. */
+#flexView .flex-reading-progress{position:sticky;top:0;z-index:35;height:4px;margin:0 0 12px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--ff-secondary) 18%,var(--surface))}
+#flexView .flex-reading-progress i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ff-primary),var(--ff-secondary));transition:width .12s linear}
+#flexView .toc{z-index:24;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+#flexView .toc a{border-inline-start:3px solid transparent;transition:background .18s ease,color .18s ease,border-color .18s ease}
+#flexView .toc a.is-active{background:color-mix(in srgb,var(--ff-primary) 12%,var(--surface2));border-inline-start-color:var(--ff-primary);color:var(--text);font-weight:800}
+#flexView .section{scroll-margin-top:22px;transition:border-color .2s ease}
+#flexView .selector button{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+#flexView .selector button:active{transform:scale(.97)}
+@media(max-width:850px){
+ #flexView .toc{top:5px;max-height:none;z-index:28;padding:8px;box-shadow:var(--shadow);scroll-snap-type:x proximity}
+ #flexView .toc a{scroll-snap-align:start;padding:8px 11px;border:1px solid var(--line);border-radius:999px}
+ #flexView .toc a.is-active{border-color:var(--ff-primary);background:color-mix(in srgb,var(--ff-primary) 13%,var(--surface))}
+}
+@media(prefers-reduced-motion:reduce){
+ #flexView .flex-reading-progress i,#flexView .toc a,#flexView .selector button{transition:none}
+}
