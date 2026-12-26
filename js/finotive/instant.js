@@ -43,7 +43,7 @@ calcTitle:"حاسبات تفاعلية",calcNote:"هذه الأدوات حساب
 checkTitle:"قائمة التحقق قبل طلب الأرباح",checks:["تم بلوغ هدف السحب الخاص بالحساب مجدداً لهذا الطلب.","تم إكمال خمسة أيام ربح دنيا خلال دورة السحب.","حقق كل يوم مؤهل ربحاً لا يقل عن 0.25% من حجم الحساب.","لا يتجاوز ربح أي يوم 20% من إجمالي أرباح دورة السحب.","مبلغ الطلب لا يقل عن 500$ ولا يتجاوز الحد الأقصى لحجم الحساب.","تم إغلاق جميع الصفقات واجتياز فحوصات KYC والامتثال."],completed:"مكتملة",sourceNote:"هذا دليل توضيحي مبني على مقال Finotive Futures المنشور لحساب Instant. عند تحديث الشركة لقواعدها، تكون الأولوية للمصدر الرسمي.",source:"المصدر الرسمي ↗",print:"طباعة / حفظ PDF"
 }
 };
-let lang=document.documentElement.lang==="ar"?"ar":"en",selected=3;
+let lang=document.documentElement.lang==="ar"?"ar":"en",selected=3,rolloverBuildCurrent=()=>"";
 const $=id=>root.querySelector("#"+id);
 const fmt=n=>"$"+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const t=()=>TEXT[lang],account=()=>ACCOUNTS[selected];
@@ -59,7 +59,7 @@ function render(){
  const specs=table([d.account,d.daily,d.maxdd,d.contracts,d.milestone,d.profitableDays,d.consistency],ACCOUNTS.map(x=>[fmt(x.size),fmt(x.daily),fmt(x.dd),x.mini+" / "+x.micro,fmt(x.milestone),"5 (≥0.25%)","20%"]));
  const payoutRules='<div class="checklist">'+d.payoutRules.map((x,i)=>'<div class="check"><b>'+(i+1)+".</b><span>"+x+"</span></div>").join("")+"</div>";
  const rolloverDefault=a.maxPayout;
- const rolloverBuild=(requested)=>{
+ rolloverBuildCurrent=(requested)=>{
   const payout=Math.min(a.maxPayout,Math.max(500,Number(requested)||rolloverDefault));
   const carried=a.milestone-payout;
   const rows=Array.from({length:5},(_,i)=>{
@@ -76,7 +76,7 @@ function render(){
    table(d.rolloverHeads,rows)+
    '<p class="small muted">'+d.rolloverGross+'</p><div class="notice warn">'+(a.size===150000?d.rolloverSupport:d.rolloverCaution)+'</div><p class="small muted">'+d.rolloverDays+'</p>';
  };
- const rolloverTimeline=rolloverBuild(rolloverDefault);
+ const rolloverTimeline=rolloverBuildCurrent(rolloverDefault);
  const payoutTable=table([d.account,d.minPayout,d.maxPayout],ACCOUNTS.map(x=>[fmt(x.size),"$500",fmt(x.maxPayout)]));
  const calc='<div class="calc-grid">'+
  '<article class="tile"><h3>'+d.thresholdCalc+'</h3><div class="field"><label for="instantThresholdSize">'+d.selectAccount+'</label><select id="instantThresholdSize">'+ACCOUNTS.map((x,i)=>'<option value="'+i+'" '+(i===selected?"selected":"")+'>'+(x.size/1000)+'K</option>').join("")+'</select></div><div class="result" id="instantThresholdResult" aria-live="polite"></div></article>'+
@@ -111,7 +111,7 @@ function bind(){
   const payout=Math.min(a.maxPayout,Math.max(500,Number(value)||500));
   payoutInput.value=payout;payoutRange.value=payout;
   const holder=root.querySelector("#instant-rollover .rollover-dynamic");
-  if(holder)holder.innerHTML=rolloverBuild(payout);
+  if(holder)holder.innerHTML=rolloverBuildCurrent(payout);
  };
  payoutInput.addEventListener("input",()=>{if(payoutInput.value!=="")updateRollover(payoutInput.value)});
  payoutInput.addEventListener("change",()=>updateRollover(payoutInput.value));
