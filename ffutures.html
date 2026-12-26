@@ -20,11 +20,12 @@
 </script>
 <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="stylesheet" href="/css/site-ui.css?v=4">
-<link rel="preload" href="/css/finotive/1step.css?v=10" as="style">
+<link rel="preload" href="/css/finotive/1step.css?v=11" as="style">
 <link rel="stylesheet" href="/css/finotive/1step.css?v=10">
-<link rel="stylesheet" href="/css/finotive/flex.css?v=7">
+<link rel="stylesheet" href="/css/finotive/flex.css?v=8">
 </head>
 <body>
+<div class="bg-mesh" aria-hidden="true"></div>
 <div class="page-shell">
 <div class="finotive-toolbar" role="group" aria-label="Finotive guide controls"><nav class="finotive-switch" aria-label="Finotive account type"><button type="button" class="finotive-tab" data-finotive="flex">FF Flex</button><button type="button" class="finotive-tab active" data-finotive="1step">FF 1-Step</button><button type="button" class="finotive-tab" data-finotive="instant">FF Instant</button></nav><button type="button" id="finotiveLanguage" class="finotive-language">العربية</button></div>
 <div id="oneStepView">
@@ -100,7 +101,7 @@ function ensureFlex(){
    showFlexError(title,detail+(error&&error.message?" ("+error.message+")":""));
    flexLoaded=false;flexLoading=null;reject(error||new Error(detail));
   };
-  script.src="/js/finotive/flex.js?v=10";script.async=true;
+  script.src="/js/finotive/flex.js?v=11";script.async=true;
   script.onload=()=>{
    if(settled)return;
    if(typeof window.setFlexLanguage!=="function"){fail("تعذر تشغيل محتوى Flex","تم تحميل الملف لكن دالة تشغيل الواجهة غير موجودة.");return;}
