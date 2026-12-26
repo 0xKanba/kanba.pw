@@ -49,7 +49,7 @@ function renderFlexRollover(){
   const profit=Math.max(0,Number(raw)||0),eligible=profit>=a.cycle,gross=eligible?Math.min(profit*.5,a.max):0;
   let carry=0;
   const cards=Array.from({length:5},(_,i)=>{
-   const start=a.size+carry,before=start+profit,after=before-gross;
+   const start=selected*1000+carry,before=start+profit,after=before-gross;
    carry+=profit-gross;
    const vals=[money(start),money(profit),money(before),money(gross),money(after),money(carry)];
    return '<article class="flex-rollover-cycle"><header><b>'+(en?'Payout ':'السحب ')+(i+1)+'</b><span>'+(en?'New cycle profit':'ربح الدورة الجديدة')+': '+money(profit)+'</span></header><div class="flex-rollover-grid">'+vals.map((v,k)=>'<div><small>'+labels[k]+'</small><strong>'+v+'</strong></div>').join('')+'</div></article>';
