@@ -4,7 +4,7 @@
  * A newly activated worker reloads open tabs so deployed changes appear
  * without requiring users to close and reopen the site.
  */
-const CACHE_VERSION = "kanba-c5b470ac9e8a";
+const CACHE_VERSION = "kanba-cdafc6148908";
 const OFFLINE_CACHE = `${CACHE_VERSION}-offline`;
 
 self.addEventListener("install", (event) => {
