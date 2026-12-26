@@ -101,3 +101,38 @@ html,body{max-width:100%;overflow-x:clip}
 #instantView .rollover-controls input:focus-visible{outline:2px solid var(--s-accent);outline-offset:2px}
 @media(max-width:650px){#instantView .rollover-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#instantView .rollover-controls input[type=number]{max-width:none}}
 @media(max-width:380px){#instantView .rollover-summary{grid-template-columns:1fr 1fr}#instantView .rollover-summary>div{padding:10px}#instantView .rollover-summary strong{font-size:1rem}}
+
+/* Unified FF Futures palette: identical surfaces and orange/blue accents in every mode. */
+:root{--s-bg:var(--site-bg,#1B2936);--s-panel:var(--site-surface,#223342);--s-panel2:var(--site-card,#283848);--s-text:var(--site-fg,#fff);--s-muted:var(--site-fg,#fff);--s-line:var(--site-border,#ffffff24);--s-accent:var(--ff-primary,#ff8800);--s-secondary:var(--ff-secondary,#0ea5e9)}
+:root[data-theme="dark"]{--ff-primary:#ff8800;--ff-secondary:#0ea5e9}
+:root[data-theme="light"]{--ff-primary:#0080ff;--ff-secondary:#ff8800}
+body{background:var(--s-bg)!important;color:var(--s-text)!important}
+#oneStepView .hero,#oneStepView .panel,#oneStepView .section,#oneStepView .highlight,#oneStepView .tile{background-color:var(--s-panel);border-color:var(--s-line)}
+#oneStepView .hero{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--s-secondary) 18%,transparent),transparent 43%),var(--s-panel)}
+#oneStepView .eyebrow,#oneStepView .highlight strong,#oneStepView .number{color:var(--s-accent)}
+#oneStepView .btn-primary,#oneStepView .selector button.active,#oneStepView .finotive-tab.active{background:var(--s-accent);border-color:var(--s-accent);color:#101820}
+#oneStepView .tile,#oneStepView .stat,#oneStepView .step,#oneStepView .field input,#oneStepView .field select,#oneStepView th{background-color:var(--s-panel2);border-color:var(--s-line)}
+#oneStepView .result{border-color:color-mix(in srgb,var(--s-accent) 35%,var(--s-line));background:color-mix(in srgb,var(--s-accent) 9%,var(--s-panel))}
+#oneStepView .result strong{color:var(--s-accent)}
+#oneStepView .progress i{background:var(--s-secondary)}
+#oneStepView .section-lead,#oneStepView .muted,#oneStepView .small,#oneStepView .highlight span{color:var(--s-muted)}
+
+/* Five-step payout simulator: clear, compact cards instead of a wide spreadsheet. */
+#instantView #instant-rollover{border-color:color-mix(in srgb,var(--s-accent) 42%,var(--s-line));background:linear-gradient(145deg,color-mix(in srgb,var(--instant-blue) 7%,var(--s-panel)),var(--s-panel))}
+#instantView .rollover-account-picker>b{display:block;margin-bottom:8px}
+#instantView .rollover-account-picker .selector{margin:0}
+#instantView .rollover-story{padding:12px 14px;border-inline-start:4px solid var(--instant-blue);border-radius:10px;background:color-mix(in srgb,var(--instant-blue) 8%,var(--s-panel));color:var(--s-text);font-size:.92rem}
+#instantView .rollover-timeline{display:grid;gap:11px;margin:14px 0}
+#instantView .rollover-cycle{overflow:hidden;border:1px solid var(--s-line);border-radius:14px;background:var(--s-panel);box-shadow:var(--s-shadow)}
+#instantView .rollover-cycle>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:color-mix(in srgb,var(--s-accent) 10%,var(--s-panel2));border-bottom:1px solid var(--s-line)}
+#instantView .rollover-cycle>header b{color:var(--s-accent);font-size:1rem}
+#instantView .rollover-cycle>header span{color:var(--s-muted);font-size:.82rem;text-align:end}
+#instantView .rollover-cycle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--s-line)}
+#instantView .rollover-cell{min-width:0;padding:12px;background:var(--s-panel)}
+#instantView .rollover-cell:nth-child(2),#instantView .rollover-cell:nth-child(4),#instantView .rollover-cell:nth-child(6){background:color-mix(in srgb,var(--instant-blue) 5%,var(--s-panel))}
+#instantView .rollover-cell small{display:block;min-height:2.5em;color:var(--s-muted);font-size:.76rem;line-height:1.35}
+#instantView .rollover-cell strong{display:block;margin-top:4px;color:var(--s-accent);font-size:1.02rem;overflow-wrap:anywhere}
+#instantView .rollover-cell:nth-child(2) strong,#instantView .rollover-cell:nth-child(6) strong{color:var(--instant-blue)}
+#instantView .rollover-carry-label{margin:0;padding:8px 13px;border-top:1px solid var(--s-line);background:var(--s-panel2);color:var(--s-muted);font-size:.84rem}
+#instantView .rollover-carry-label b{color:var(--instant-blue)}
+@media(max-width:560px){#instantView .rollover-cycle>header{align-items:flex-start;flex-direction:column;gap:2px}#instantView .rollover-cycle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#instantView .rollover-cell{padding:10px}#instantView .rollover-cell small{min-height:2.1em}}
