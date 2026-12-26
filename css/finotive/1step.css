@@ -136,3 +136,16 @@ body{background:var(--s-bg)!important;color:var(--s-text)!important}
 #instantView .rollover-carry-label{margin:0;padding:8px 13px;border-top:1px solid var(--s-line);background:var(--s-panel2);color:var(--s-muted);font-size:.84rem}
 #instantView .rollover-carry-label b{color:var(--instant-blue)}
 @media(max-width:560px){#instantView .rollover-cycle>header{align-items:flex-start;flex-direction:column;gap:2px}#instantView .rollover-cycle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#instantView .rollover-cell{padding:10px}#instantView .rollover-cell small{min-height:2.1em}}
+
+/* 1-Step dual-accent palette aligned with FF Flex and Instant. */
+:root{--s-secondary:var(--ff-secondary,#0ea5e9)}
+:root[data-theme="dark"]{--ff-primary:#ff8800;--ff-secondary:#0ea5e9}
+:root[data-theme="light"]{--ff-primary:#0080ff;--ff-secondary:#ff8800}
+#oneStepView .hero{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--s-secondary) 18%,transparent),transparent 43%),var(--s-panel)}
+#oneStepView .eyebrow,#oneStepView .highlight strong,#oneStepView .section h2 .number{color:var(--s-accent)}
+#oneStepView .section h2{border-inline-start:3px solid var(--s-secondary);padding-inline-start:10px}
+#oneStepView .highlight:nth-child(even),#oneStepView .stat:nth-child(even){border-color:color-mix(in srgb,var(--s-secondary) 48%,var(--s-line))}
+#oneStepView .highlight:nth-child(even) strong,#oneStepView .stat:nth-child(even) strong{color:var(--s-secondary)}
+#oneStepView .btn-primary{background:var(--s-accent);border-color:var(--s-accent)}
+#oneStepView .btn:not(.btn-primary):hover{border-color:var(--s-secondary);color:var(--s-secondary)}
+#oneStepView .progress i{background:linear-gradient(90deg,var(--s-accent),var(--s-secondary))}
