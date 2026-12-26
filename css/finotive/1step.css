@@ -54,3 +54,12 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:850px){#instantView .page-layout{grid-template-columns:1fr}#instantView .toc{position:static;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;max-width:100%}#instantView .toc b{display:none}#instantView .toc a{flex:none}}
 @media(max-width:560px){#instantView .section .steps{grid-template-columns:1fr 1fr}#instantView .stats{grid-template-columns:repeat(2,minmax(0,1fr))}#instantView .table-wrap{max-width:100%}}
 @media print{#instantView .toc,#instantView .hero-actions,#instantView .selector{display:none!important}#instantView .page-layout{display:block}#instantView .hero,#instantView .section,#instantView .tile{box-shadow:none;break-inside:avoid;background:#fff!important;color:#111!important}#instantView .section{border:1px solid #bbb}#instantView .source-note{color:#333}}
+
+
+/* Instant payout rollover timeline */
+#instantView .rollover-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#instantView .rollover-facts span{display:block;min-width:0;padding:12px;border:1px solid var(--s-line);border-radius:12px;background:var(--s-panel2);color:var(--s-muted);font-size:.88rem}
+#instantView .rollover-facts strong{display:block;margin-top:4px;color:var(--s-accent);font-size:1.08rem}
+#instantView #instant-rollover .table-wrap{margin-top:14px}
+#instantView #instant-rollover table{min-width:650px}
+@media(max-width:560px){#instantView .rollover-facts{grid-template-columns:1fr}}
