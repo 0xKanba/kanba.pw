@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/css/site-ui.css?v=4">
 <link rel="preload" href="/css/finotive/1step.css?v=11" as="style">
 <link rel="stylesheet" href="/css/finotive/1step.css?v=10">
-<link rel="stylesheet" href="/css/finotive/flex.css?v=8">
+<link rel="stylesheet" href="/css/finotive/flex.css?v=9">
 </head>
 <body>
 <div class="bg-mesh" aria-hidden="true"></div>
@@ -101,7 +101,7 @@ function ensureFlex(){
    showFlexError(title,detail+(error&&error.message?" ("+error.message+")":""));
    flexLoaded=false;flexLoading=null;reject(error||new Error(detail));
   };
-  script.src="/js/finotive/flex.js?v=14";script.async=true;
+  script.src="/js/finotive/flex.js?v=15";script.async=true;
   script.onload=()=>{
    if(settled)return;
    if(typeof window.setFlexLanguage!=="function"){fail("تعذر تشغيل محتوى Flex","تم تحميل الملف لكن دالة تشغيل الواجهة غير موجودة.");return;}
