@@ -71,7 +71,7 @@ function render(){
   });
   const message=d.rolloverNote.replace("{carry}",fmt(carried)).replace("{new}",fmt(payout)).replace("{target}",fmt(a.size+a.milestone));
   return '<div class="notice good"><b>'+message+'</b></div>'+
-   '<div class="rollover-controls"><div class="field"><label for="instantRolloverPayout">'+d.rolloverAmount+'</label><input id="instantRolloverPayout" type="number" inputmode="decimal" min="500" max="'+a.maxPayout+'" step="1" value="'+payout+'"><small class="muted">'+d.rolloverAmountHelp+' '+d.rolloverLimit+': '+fmt(500)+' – '+fmt(a.maxPayout)+'</small></div><input class="rollover-range" id="instantRolloverRange" type="range" min="500" max="'+a.maxPayout+'" step="50" value="'+payout+'" aria-label="'+d.rolloverAmount+'"></div>'+
+   
    '<div class="rollover-summary"><div><small>'+d.rolloverCarry+'</small><strong>'+fmt(carried)+'</strong></div><div><small>'+d.rolloverNew+'</small><strong>'+fmt(payout)+'</strong></div><div><small>'+d.rolloverTarget+'</small><strong>'+fmt(a.size+a.milestone)+'</strong></div><div><small>'+d.rolloverTotalGross+'</small><strong>'+fmt(payout*5)+'</strong></div><div><small>'+d.rolloverTotalNet+'</small><strong>'+fmt(payout*5*.9)+'</strong></div><div><small>'+d.rolloverAfter+'</small><strong>'+fmt(a.size+carried)+'</strong></div></div>'+
    table(d.rolloverHeads,rows)+
    '<p class="small muted">'+d.rolloverGross+'</p><div class="notice warn">'+(a.size===150000?d.rolloverSupport:d.rolloverCaution)+'</div><p class="small muted">'+d.rolloverDays+'</p>';
@@ -94,7 +94,7 @@ function render(){
  section("instant-maximum","04",d.maxTitle,'<p class="section-lead">'+d.maxText+"</p>"+tile(d.maxExampleTitle,d.maxExample)+'<h3>'+d.floorLabel+'</h3><div class="field"><label for="instantPeakInline">'+d.peak+'</label><input id="instantPeakInline" type="number" min="0" step="any" value="'+(a.size+3000)+'"></div><div class="result" id="instantInlineFloor" aria-live="polite"></div><p class="small muted">'+d.calcCaution+"</p>")+
  section("instant-consistency","05",d.consTitle,'<p class="section-lead">'+d.consText+"</p>"+tile(d.consExampleTitle,d.consExample))+
  section("instant-payout","06",d.payoutTitle,'<p class="section-lead">'+d.payoutIntro+"</p>"+payoutRules)+
- section("instant-rollover","07",d.rolloverTitle,'<p class="section-lead">'+d.rolloverIntro+"</p>"+'<div class="rollover-dynamic">'+rolloverTimeline+'</div>')+
+ section("instant-rollover","07",d.rolloverTitle,'<p class="section-lead">'+d.rolloverIntro+"</p>"+'<div class="rollover-controls"><div class="field"><label for="instantRolloverPayout">'+d.rolloverAmount+'</label><input id="instantRolloverPayout" type="number" inputmode="decimal" min="500" max="'+a.maxPayout+'" step="1" value="'+rolloverDefault+'"><small class="muted">'+d.rolloverAmountHelp+' '+d.rolloverLimit+': '+fmt(500)+' – '+fmt(a.maxPayout)+'</small></div><input class="rollover-range" id="instantRolloverRange" type="range" min="500" max="'+a.maxPayout+'" step="50" value="'+rolloverDefault+'" aria-label="'+d.rolloverAmount+'"></div>'+'<div class="rollover-dynamic">'+rolloverTimeline+'</div>')+
  section("instant-limits","08",d.limitsTitle,payoutTable+'<div class="notice good"><b>'+d.split+": 90 / 10</b><br>"+d.splitText+"</div>")+
  section("instant-repurchase","09",d.resetTitle,'<p class="section-lead">'+d.resetText+"</p>"+'<div class="steps">'+d.resetSteps.map((x,i)=>'<div class="step"><b>'+(i+1)+"</b><p>"+x+"</p></div>").join("")+"</div>")+
  section("instant-calculators","10",d.calcTitle,calc)+
