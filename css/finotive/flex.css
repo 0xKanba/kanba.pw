@@ -58,3 +58,11 @@
 @media(prefers-reduced-motion:reduce){
  #flexView .flex-reading-progress i,#flexView .toc a,#flexView .selector button{transition:none}
 }
+
+/* Flex desktop: use the full available page width like Instant and 1-Step. */
+@media (min-width: 851px){
+  #flexView .wrap{width:100%;max-width:none;margin-inline:0;padding:0;}
+  #flexView .layout{grid-template-columns:minmax(230px,260px) minmax(0,1fr);gap:22px;}
+  #flexView .quick{grid-template-columns:repeat(4,minmax(0,1fr));}
+  #flexView .content{width:100%;min-width:0;}
+}
