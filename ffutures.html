@@ -20,9 +20,9 @@
 </script>
 <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/0xKanba/assets@master/kanba.pw/images/images/x.mini.png">
 <link rel="stylesheet" href="/css/site-ui.css?v=4">
-<link rel="preload" href="/css/finotive/1step.css?v=8" as="style">
+<link rel="preload" href="/css/finotive/1step.css?v=9" as="style">
 <link rel="stylesheet" href="/css/finotive/1step.css?v=8">
-<link rel="stylesheet" href="/css/finotive/flex.css?v=5">
+<link rel="stylesheet" href="/css/finotive/flex.css?v=6">
 </head>
 <body>
 <div class="page-shell">
@@ -132,7 +132,7 @@ function ensureInstant(){
    instant.innerHTML='<section class="section"><h2>تعذر تحميل Instant</h2><p>'+detail+'</p><button class="btn" type="button" data-instant-retry>إعادة المحاولة</button></section>';
    instantLoaded=false;instantLoading=null;reject(error||new Error(detail));
   };
-  script.src="/js/finotive/instant.js?v=5";script.async=true;
+  script.src="/js/finotive/instant.js?v=6";script.async=true;
   script.onload=()=>{
    if(settled)return;
    if(typeof window.setInstantLanguage!=="function"){fail("تم تحميل الملف لكن واجهة Instant لم تبدأ.");return;}
