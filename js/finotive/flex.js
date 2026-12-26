@@ -63,9 +63,20 @@ function renderFlexRollover(){
  };
  host.innerHTML='<div class="flex-rollover-picker"><b>'+(en?'Choose account size':'اختر حجم الحساب')+'</b><div class="selector">'+Object.keys(accounts).map(k=>'<button type="button" class="btn '+(+k===selected?'active':'')+'" data-flex-size="'+k+'">'+k+'K</button>').join('')+'</div></div>'+
  '<div class="flex-rollover-input"><label for="flexCycleProfit">'+(en?'New profit earned in each payout cycle ($)':'الربح الجديد المحقق في كل دورة سحب ($)')+'</label><input id="flexCycleProfit" type="number" min="'+a.cycle+'" step="50" value="'+a.cycle+'"><small>'+(en?'Minimum new profit (1%): ':'الحد الأدنى للربح الجديد (1%): ')+money(a.cycle)+'. '+(en?'Payout is 50% of cycle profit, capped at ':'السحب 50% من ربح الدورة، وبحد أعلى ')+money(a.max)+'.</small></div><div id="flexRolloverResult">'+build(a.cycle)+'</div>';
- host.querySelectorAll('[data-flex-size]').forEach(btn=>btn.addEventListener('click',()=>{selected=Number(btn.dataset.flexSize);renderFlexRollover()}));
- const input=host.querySelector('#flexCycleProfit');
- input.addEventListener('input',()=>{host.querySelector('#flexRolloverResult').innerHTML=build(input.value)});
+ // Delegate events from the stable host to avoid null child listeners.
+ if(!host.dataset.flexEventsBound){
+  host.addEventListener('click',event=>{
+   const btn=event.target.closest('[data-flex-size]');
+   if(btn&&host.contains(btn)){selected=Number(btn.dataset.flexSize);renderFlexRollover()}
+  });
+  host.addEventListener('input',event=>{
+   if(event.target&&event.target.id==='flexCycleProfit'){
+    const result=host.querySelector('#flexRolloverResult');
+    if(result)result.innerHTML=build(event.target.value);
+   }
+  });
+  host.dataset.flexEventsBound='1';
+ }
 }
 
 function renderSize(){const a=accounts[selected];root.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',+b.dataset.size===selected));const labels=['رسوم التقييم','رسوم Reset','هدف التقييم','Max Drawdown','بداية حد السحب','Lock Trigger','الحد بعد التثبيت','حدود العقود','اليوم الرابح المطلوب','هدف دورة السحب','سقف السحب'];if(get('sizeStats'))get('sizeStats').innerHTML=[[labels[0],money(a.fee)],[labels[1],money(a.reset)],[labels[2],money(a.target)],[labels[3],money(a.dd)],[labels[4],money(a.startFloor)],[labels[5],money(a.lockTrigger)],[labels[6],money(a.lockedFloor)],[labels[7],`${a.mini} Mini / ${a.micro} Micro`],[labels[8],money(a.day)],[labels[9],money(a.cycle)],[labels[10],money(a.max)]].map(x=>`<div class="stat"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('')}
